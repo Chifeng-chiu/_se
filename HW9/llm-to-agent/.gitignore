@@ -1,0 +1,17 @@
+# 環境變數含金鑰，絕對不要提交
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 編輯器與系統檔
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 執行時產生的暫存
+*.log

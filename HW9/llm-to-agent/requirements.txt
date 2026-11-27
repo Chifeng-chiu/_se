@@ -1,0 +1,8 @@
+# 本專案刻意只保留兩個相依套件：
+# 1. openai       —— 官方 SDK，負責 HTTP 呼叫與 tool_calls 型別
+# 2. python-dotenv —— 從 .env 讀取設定
+#
+# 不使用 LangChain、LlamaIndex、CrewAI、AutoGen 等 Agent 框架，
+# 所有記憶、檢索、工具執行與迴圈都由 examples/ 內的程式碼手刻。
+openai>=1.40.0,<3.0.0
+python-dotenv>=1.0.0,<2.0.0
