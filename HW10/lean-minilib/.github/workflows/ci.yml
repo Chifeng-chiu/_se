@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安裝 Lean 工具鏈並建置
+        uses: leanprover/lean-action@v1
+
+      - name: 建置全部目標（函式庫＋範例迴歸測試）
+        run: lake build
+
+      - name: 公理稽核（sorryAx 或白名單外公理即失敗）
+        run: lake env lean scripts/AxiomAudit.lean
+
+      - name: 定理總覽與原始碼同步
+        run: python3 scripts/gen_theorems.py --check
+
+      - name: 可讀性規則：單檔與單一證明長度（超標只警告）
+        run: ./scripts/budget.sh

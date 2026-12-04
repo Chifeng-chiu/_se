@@ -1,0 +1,13 @@
+name = "minilib"
+version = "1.165.0"
+defaultTargets = ["minilib", "Examples"]
+
+[[lean_lib]]
+name = "Minilib"
+
+[[lean_lib]]
+name = "Examples"
+
+[[lean_exe]]
+name = "minilib"
+root = "Main"
