@@ -1,0 +1,11 @@
+# Cloudflare Workers 靜態資產（Workers Static Assets）設定
+# 部署方式：cd HW7 && wrangler deploy
+# 本專案沒有後端，index.html 就是唯一的應用入口。
+
+name = "frosty-king-4c81"          # 與現有 Worker 同名，維持相同的 workers.dev 網址
+compatibility_date = "2026-12-07"
+workers_dev = true
+
+[assets]
+directory = "."                    # 直接部署 HW7 目前資料夾（index.html 在根目錄）
+binding = "ASSETS"

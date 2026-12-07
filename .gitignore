@@ -147,8 +147,10 @@ activemq-data/
 # SageMath parsed files
 *.sage.py
 
-# Environments
+# Environments / secrets
 .env
+.env.*
+!.env.example
 .envrc
 .venv
 env/
@@ -238,3 +240,6 @@ HW3/state.json
 
 # HW4 nested clone (documented in HW4/README.md, not part of the assignment)
 HW4/my-test/
+
+# HW10 外部教材（以 git clone 取得，不納入版控）
+HW10/lean-minilib/

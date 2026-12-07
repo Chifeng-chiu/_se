@@ -10,6 +10,34 @@
 
 除了內建的 5 個景點，使用者也可以直接點擊地形新增自己的「光影足跡」：上傳照片後自動讀取 EXIF（相機、鏡頭、光圈、快門、ISO、GPS、拍攝時間），沒有 EXIF 時套用夜拍預設值。所有自訂資料只存在瀏覽器的 LocalStorage，不會上傳到任何伺服器。
 
+## 線上展示（Live Demo）
+
+**<https://frosty-king-4c81.s111410543.workers.dev/>**
+
+本專案以 **Cloudflare Workers Static Assets** 部署，直接由 Cloudflare 全球邊緣網路提供 `index.html`，自動啟用 HTTPS，無需自架伺服器。
+
+## 畫面預覽（Screenshots）
+
+以下畫面由 Playwright 以 1600×900 擷取，載入 Three.js 產生的 WebGL 3D 場景。
+
+### 金門五鄉鎮 3D 暗空地形全景
+
+![金門 3D 暗空地形全景](screenshots/01_kinmen_3d_overview.png)
+
+金城、金寧、金湖、金沙、烈嶼五個鄉鎮的 3D 地形、光點、星空與左側 LIGHT TRACE INDEX 景點清單。
+
+### 景點資訊面板（太武山）
+
+![太武山景點資訊面板](screenshots/02_landmark_detail.png)
+
+點擊景點後自動飛行到該座標，右側展開照片、EXIF、GPS、現場故事與 0–100 觀星條件評分。
+
+### 新增光影足跡
+
+![新增光影足跡表單](screenshots/03_add_footprint.png)
+
+在地形上點擊放置光點後開啟新增表單，可拖曳照片讀取 EXIF；沒有 EXIF 時自動套用夜拍預設參數。
+
 ## 功能總覽
 
 ### 3D 地形與導覽
@@ -82,6 +110,103 @@ python -m http.server 8080
 * 支援 WebGL 的現代瀏覽器（Chrome／Edge／Firefox／Safari）
 * 需要網路連線載入 Three.js、Tailwind、GSAP、exif-js 與字型 CDN
 
+## Cloudflare 邊緣部署說明與架構
+
+### 什麼是 Cloudflare Workers / Pages？
+
+* **Cloudflare Workers**：把程式或靜態檔案部署到 Cloudflare 全球數百個邊緣節點，使用者請求會由**最近的節點**直接回應，不必回到單一伺服器。
+* **Workers Static Assets**：Workers 的靜態資產功能，適合純 HTML／CSS／JS 網站。只要指定一個資料夾，Cloudflare 就會把檔案複製到邊緣網路並自動處理快取、HTTPS 與路由。
+* **Cloudflare Pages**：另一個靜態網站產品，特色是能**連結 GitHub repo**，每次 push 自動重新部署，適合需要版控與預覽網址的專案。
+
+本專案採用 **Workers Static Assets**，設定檔為 `wrangler.toml`。
+
+### 為什麼適合這個零後端單檔 3D 專案？
+
+| 需求 | Cloudflare 的做法 |
+| --- | --- |
+| 全球存取速度 | 靜態檔案快取在全球邊緣節點，各地使用者都從最近節點下載 |
+| 自動 HTTPS | 部署後即提供 `https://*.workers.dev`，憑證自動管理 |
+| 零伺服器維運 | 不需要 VM、容器或反向代理，也沒有作業系統要更新 |
+| 零後端成本 | 純靜態檔案，免費方案即可應付課程展示與一般流量 |
+| 單檔即可部署 | `index.html` 就是完整應用，`wrangler deploy` 一個指令完成 |
+| 版本與回復 | 每次部署都是一個版本，可從 Dashboard 快速回復舊版 |
+
+### 部署架構
+
+```text
+使用者瀏覽器
+    │  HTTPS
+    ▼
+Cloudflare 邊緣節點（最近的地理位置）
+    │  快取命中 → 直接回傳 index.html
+    ▼
+Workers Static Assets（HW7/index.html）
+    │
+    └─ 瀏覽器再從 CDN 載入 Three.js、Tailwind、GSAP、exif-js、字型
+```
+
+> 本專案沒有後端 API、資料庫或伺服器端邏輯；3D 場景、EXIF 解析與 LocalStorage 全部在使用者瀏覽器內完成，因此靜態託管就是最合適的部署方式。
+
+## Cloudflare 實戰部署步驟（Usage）
+
+### 方法一：Wrangler CLI 部署至 Cloudflare Workers（推薦）
+
+前置需求：Node.js 18 以上、免費 Cloudflare 帳號。
+
+```bash
+# 1. 安裝 Wrangler（Cloudflare 官方 CLI）
+npm install -g wrangler
+
+# 2. 登入 Cloudflare（會開啟瀏覽器授權）
+wrangler login
+
+# 3. 進入 HW7 資料夾
+cd HW7
+
+# 4. 本機預覽（啟動本機 Workers 模擬環境）
+wrangler dev
+
+# 5. 部署到 Cloudflare Workers
+wrangler deploy
+```
+
+部署成功後，終端機會顯示類似以下的網址：
+
+```text
+https://frosty-king-4c81.s111410543.workers.dev/
+```
+
+`wrangler.toml` 已設定：
+
+```toml
+name = "frosty-king-4c81"
+compatibility_date = "2026-12-07"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+```
+
+* `name`：Worker 名稱，需與現有 Worker 相同才能沿用同一個 `workers.dev` 網址。
+* `[assets] directory = "."`：把 `HW7/` 目前資料夾的靜態檔案部署出去。
+* 若使用自己的帳號，可把 `name` 改成其他名稱，部署後網址會變成 `https://<你的-worker-名稱>.<你的帳號子網域>.workers.dev/`。
+
+### 方法二：Cloudflare Pages 連結 GitHub 自動部署
+
+適合希望「push 後自動上線」的情境。
+
+1. 將 `_se`（或只含 HW7 的 repo）推送到 GitHub。
+2. 登入 Cloudflare Dashboard，進入 **Workers & Pages → Create → Pages → Connect to Git**。
+3. 授權並選擇你的 GitHub repository。
+4. 設定建置參數（本專案沒有 bundler）：
+   * **Framework preset**：`None`
+   * **Build command**：留空
+   * **Build output directory**：`HW7`（若 Root directory 已填 `HW7`，這裡填 `.`）
+5. 按 **Save and Deploy**，Cloudflare 會建立 `https://<專案名>.pages.dev` 網址。
+6. 之後每次 push 到指定分支，Pages 會自動重新部署；Pull Request 也會產生預覽網址。
+
+> 方法一適合快速更新單一 Worker；方法二適合長期維護與團隊協作。兩者都是靜態託管，不會改變本機 `python -m http.server` 的使用方式。
+
 ## 操作方式
 
 1. **瀏覽景點**：點擊地圖上的光點，或從左側清單選擇，資訊面板會從右側展開
@@ -101,7 +226,9 @@ python -m http.server 8080
 
 ```text
 HW7/
-├── index.html   # 完整應用：樣式、Three.js 場景、互動邏輯、EXIF、LocalStorage
+├── index.html      # 完整應用：樣式、Three.js 場景、互動邏輯、EXIF、LocalStorage
+├── wrangler.toml   # Cloudflare Workers Static Assets 部署設定
+├── screenshots/    # README 展示截圖（Playwright 擷取）
 └── README.md
 ```
 

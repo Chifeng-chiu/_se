@@ -20,7 +20,10 @@
 | HW6 | TestPulse Omni 自動化測試平台 | FastAPI + Playwright + Docker | [HW6/README.md](HW6/README.md) |
 | HW7 | 金門 3D 暗空與光影足跡地圖 | Three.js + Tailwind + EXIF | [HW7/README.md](HW7/README.md) |
 | HW8 | pyvision-bot 影像自動化套件（已發佈 PyPI 0.1.0） | OpenCV + mss + pyautogui + ADB | [README](HW8/pyvision-bot/README.md)｜[PyPI](https://pypi.org/project/pyvision-bot/) |
+| HW9 | llm-to-agent：用純 Python 手刻極簡 Agent | Python + OpenAI SDK + RAG + Tool Calling | [HW9/README.md](HW9/README.md) |
+| HW10 | 用 Lean 4 與 minilib 學習形式化數學證明 | Lean 4 + lean-minilib | [HW10/README.md](HW10/README.md) |
 | 期中作業 | DeepShield AI 語音與深偽影片雙層防禦系統 | FastAPI + React + Chrome Extension | [期中作業/README.md](期中作業/README.md) |
 | 專案 | DeepShield（期中作業完整原始碼） | FastAPI + React + Chrome Extension | [DeepShield/README.md](DeepShield/README.md) |
+| 期末整理 | 期末成果總覽與技術演進地圖 | Markdown / Mermaid | [期末整理/README.md](期末整理/README.md) |
 
-> 最後更新：2026-11-20
+> 最後更新：2026-12-07

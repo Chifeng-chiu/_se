@@ -14,7 +14,7 @@
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)
 
 **作者：邱祺峰（Chifeng-chiu）｜國立金門大學 資訊工程學系**  
-**學號 / 座號：`[請填入學號/座號]`｜儲存庫：`Chifeng-chiu/_se`**
+**學號 / 座號：`43`｜儲存庫：`Chifeng-chiu/_se`**
 
 </div>
 
@@ -22,7 +22,7 @@
 
 > [!IMPORTANT]
 > **本學期開發成果摘要**  
-> 本儲存庫完整收錄軟體工程課程之 **HW1 – HW8 每週實作** 與 **期中核心專題 DeepShield**。整體開發橫跨 **CLI 工具、全端 Web、桌面應用、CI/CD 自動化、五容器微服務、六維度測試平台、3D 空間視覺化** 以及 **多模態 AI 即時防禦系統**，展現從單機腳本一路演進至分散式系統與自動化測試的完整工程能力。
+> 本儲存庫完整收錄軟體工程課程之 **HW1 – HW10 每週實作** 與 **期中核心專題 DeepShield**。整體開發橫跨 **CLI 工具、全端 Web、桌面應用、CI/CD 自動化、五容器微服務、六維度測試平台、3D 空間視覺化、PyPI 套件發佈、LLM Agent 原理** 以及 **多模態 AI 即時防禦系統**，展現從單機腳本一路演進至分散式系統、自動化測試與 AI 應用的完整工程能力。
 
 ---
 
@@ -36,7 +36,10 @@ graph LR
     D --> E[HW5: 容器化微服務<br/>Docker 5-Containers]
     E --> F[HW6: 品質保證<br/>TestPulse Omni]
     F --> G[HW7: 3D 互動視覺<br/>金門光影地圖]
-    G --> H[期中專題: AI 防禦<br/>DeepShield]
+    G --> H[HW8: 套件發佈<br/>pyvision-bot / PyPI]
+    H --> I[HW9: AI Agent<br/>llm-to-agent]
+    I --> J[HW10: 形式化驗證<br/>Lean 4]
+    J --> K[期中專題: AI 防禦<br/>DeepShield]
 ```
 
 ---
@@ -52,7 +55,9 @@ graph LR
 | **HW5** | **Docker 五容器微服務** | Compose, Nginx, Node, FastAPI, PG | 反向代理、CRUD、即時資源監控、資料持久化 | ✅ 完成 | [前往](../HW5) |
 | **HW6** | **TestPulse Omni 測試平台** | FastAPI, Playwright, Docker, Chart.js | 單元/整合/E2E/壓測/資安/視覺回歸 六合一 | ✅ 完成 | [前往](../HW6) |
 | **HW7** | **金門 3D 暗空光影地圖** | Three.js, Tailwind, GSAP, EXIF | 3D 地形建模、EXIF GPS 自動定位、運鏡動畫 | ✅ 完成 | [前往](../HW7) |
-| **HW8** | **第 8 次作業** | 待補充 | 開發中 | 🚧 進行中 | [前往](../HW8) |
+| **HW8** | **pyvision-bot 影像自動化套件** | OpenCV, mss, pyautogui, ADB | 模板比對、NMS 去重、等待流程、已發佈 PyPI 0.1.0 | ✅ 完成 | [前往](../HW8) |
+| **HW9** | **llm-to-agent 極簡 Agent** | Python, OpenAI SDK, RAG, Tool Calling | 不用框架，從 API 一路手刻 Memory／RAG／Agent Loop | ✅ 完成 | [前往](../HW9) |
+| **HW10** | **Lean 4 形式化數學證明** | Lean 4, lean-minilib | 10 個定理、0 Error、0 Warning、無 `sorry` | ✅ 完成 | [前往](../HW10) |
 | **期中** | **DeepShield AI 防禦系統** | FastAPI, React, Chrome MV3, WS | 深度鑑識儀表板 + 瀏覽器即時防護盾雙模式 | ✅ 完成 | [前往](../DeepShield) |
 
 ---
@@ -133,11 +138,28 @@ flowchart TD
 - **3D 視覺與互動**：單檔高度整合 Three.js 建構金門 3D 地形與鄉鎮分區，內建昔果山海灘、太武山、慈湖、建功嶼、模範街等 5 大地標。
 - **特色功能**：支援上傳照片並自動解析 **EXIF（GPS 經緯度與拍攝參數）** 直接在 3D 地圖上建立光影足跡，結合 **GSAP 運鏡動畫**、鳥瞰視角重置與玻璃擬態（Glassmorphism）UI。
 
+### 🔹 HW8 — pyvision-bot 影像自動化套件
+- **套件發佈**：以 OpenCV 模板比對為核心，打包為 `pyvision-bot` 並發佈至 **PyPI 0.1.0**（`pip install pyvision-bot`）。
+- **雙模式**：Desktop（`mss` 截圖 + `pyautogui` 操作）與 ADB（`adb exec-out screencap` + `adb shell input`）。
+- **工程細節**：`find()`／`find_all()`、ROI 裁切、NMS 去重、`wait_for()`／`wait_and_click()`、jitter 擬人化延遲，並附 `py.typed` 與單元測試。
+
+### 🔹 HW9 — llm-to-agent 極簡 Agent
+- **設計理念**：刻意不用 LangChain、LlamaIndex、CrewAI、AutoGen，只用 Python 標準函式庫 + `openai` + `python-dotenv`。
+- **五階段**：原始 API → Memory 滑動視窗 → RAG 檢索 → Tool Calling → 完整 Mini Agent（Harness + 防呆 + 錯誤自癒）。
+- **配套教材**：8 章文件與可獨立執行的 `step1`～`step5`，支援 OpenAI、Gemini 相容端點、Ollama、vLLM、LM Studio。
+
+### 🔹 HW10 — Lean 4 形式化數學證明
+- **形式化驗證**：以 Lean 4 + `lean-minilib` 完成 10 個定理，**0 Error、0 Warning、完全不使用 `sorry`**。
+- **命題邏輯 6 題**：三段論、AND／OR 交換律、逆否命題、雙條件對稱性、笛摩根定律。
+- **自然數 4 題**：左加法單位元、加法結合律、加法交換律、零乘法性質，使用 `induction`、`rw`、`rfl` 等 tactic。
+
 ---
 
-## 🎯 下一步規劃（第 14 週報告準備）
+## 🎯 後續維護
 
-- [ ] 補齊 **HW8** 實作與說明文件
-- [ ] 補齊 **HW7** 獨立 README 與 3D 畫面截圖
+- [x] 補齊 **HW8** 實作與說明文件（已發佈 PyPI 0.1.0）
+- [x] 補齊 **HW9**、**HW10** 索引與文件
+- [ ] 為 HW7 補上 3D 畫面截圖（README 已完成）
 - [ ] 建置 **互動式動畫作品集總覽網頁**（整合所有作業展示與 GSAP 動態特效）
 - [ ] 錄製核心系統（DeepShield / TestPulse Omni / 金門 3D 地圖）備用 Demo 影片
+- [ ] 保持 `.env` 與 API 金鑰不進版控；定期確認 `.gitignore` 規則

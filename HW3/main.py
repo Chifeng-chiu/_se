@@ -151,8 +151,19 @@ class App(tk.Tk):
         s.configure("TEntry", fieldbackground=CARD, foreground=FG)
         s.configure("TCheckbutton", background=BG, foreground=MUTED, font=(FONT, 9))
         s.map("TCheckbutton", background=[("active", BG)], foreground=[("active", FG)])
-        s.configure("TCombobox", fieldbackground=CARD, background=CARD, foreground=FG)
-        s.configure("TSpinbox", fieldbackground=CARD, background=CARD, foreground=FG)
+        s.configure("TCombobox", fieldbackground=CARD, background=CARD, foreground=FG,
+                    arrowcolor=FG, selectbackground=CARD, selectforeground=FG, padding=4)
+        s.map("TCombobox",
+              fieldbackground=[("readonly", CARD), ("disabled", CARD)],
+              foreground=[("readonly", FG), ("disabled", MUTED)],
+              background=[("readonly", CARD), ("active", "#2f3852")],
+              arrowcolor=[("readonly", FG), ("disabled", MUTED)])
+        s.configure("TSpinbox", fieldbackground=CARD, background=CARD, foreground=FG,
+                    arrowcolor=FG, selectbackground=CARD, selectforeground=FG)
+        s.map("TSpinbox",
+              fieldbackground=[("readonly", CARD), ("disabled", CARD)],
+              foreground=[("readonly", FG), ("disabled", MUTED)],
+              arrowcolor=[("readonly", FG)])
         s.configure("TLabel", background=BG, foreground=FG)
 
     def _build(self):
