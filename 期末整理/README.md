@@ -26,6 +26,17 @@
 
 ---
 
+## 🖥️ 期末成果展示網站（上台報告用）
+
+> [!TIP]
+> 以「科技大廠年度技術發佈會」風格打造的零建置靜態簡報網站，整合一學期的量化成果、DeepShield 旗艦專區、三大研發部門頁籤、真實介面截圖與 3D 現場展示。
+
+- **網站原始碼**：[`showcase/`](https://github.com/Chifeng-chiu/_se/tree/main/showcase)（`index.html` + `data.js` + `app.js`，無需 `npm install`）
+- **本機預覽**：於儲存庫根目錄執行 `python -m http.server 8000`，開啟 <http://localhost:8000/showcase/index.html>
+- **內容包含**：Hero 主視覺、Bento 工程數據牆、DeepShield 雙模式互動、HW3／HW7 截圖輪播與燈箱、HW5 可點擊架構圖、HW9 五階段步驟條、HW8 一鍵複製終端機、技術棧矩陣與快速入口。
+
+---
+
 ## 🗺️ 課程技術演進地圖
 
 ```mermaid
@@ -159,7 +170,7 @@ flowchart TD
 
 - [x] 補齊 **HW8** 實作與說明文件（已發佈 PyPI 0.1.0）
 - [x] 補齊 **HW9**、**HW10** 索引與文件
-- [ ] 為 HW7 補上 3D 畫面截圖（README 已完成）
-- [ ] 建置 **互動式動畫作品集總覽網頁**（整合所有作業展示與 GSAP 動態特效）
+- [x] 為 HW7 補上 3D 畫面截圖（README 與 `HW7/screenshots/` 已完成）
+- [x] 建置 **互動式作品集總覽網頁**（`showcase/`，整合所有作業展示與動態特效）
 - [ ] 錄製核心系統（DeepShield / TestPulse Omni / 金門 3D 地圖）備用 Demo 影片
 - [ ] 保持 `.env` 與 API 金鑰不進版控；定期確認 `.gitignore` 規則
