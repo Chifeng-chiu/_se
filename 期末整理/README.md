@@ -31,6 +31,7 @@
 > [!TIP]
 > 以「科技大廠年度技術發佈會」風格打造的零建置靜態簡報網站，整合一學期的量化成果、DeepShield 旗艦專區、三大研發部門頁籤、真實介面截圖與 3D 現場展示。
 
+- **🌐 GitHub Pages 線上版**：<https://chifeng-chiu.github.io/_se/showcase/>
 - **網站原始碼**：[`showcase/`](https://github.com/Chifeng-chiu/_se/tree/main/showcase)（`index.html` + `data.js` + `app.js`，無需 `npm install`）
 - **本機預覽**：於儲存庫根目錄執行 `python -m http.server 8000`，開啟 <http://localhost:8000/showcase/index.html>
 - **內容包含**：Hero 主視覺、Bento 工程數據牆、DeepShield 雙模式互動、HW3／HW7 截圖輪播與燈箱、HW5 可點擊架構圖、HW9 五階段步驟條、HW8 一鍵複製終端機、技術棧矩陣與快速入口。

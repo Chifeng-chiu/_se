@@ -25,5 +25,6 @@
 | 期中作業 | DeepShield AI 語音與深偽影片雙層防禦系統 | FastAPI + React + Chrome Extension | [期中作業/README.md](期中作業/README.md) |
 | 專案 | DeepShield（期中作業完整原始碼） | FastAPI + React + Chrome Extension | [DeepShield/README.md](DeepShield/README.md) |
 | 期末整理 | 期末成果總覽與技術演進地圖 | Markdown / Mermaid | [期末整理/README.md](期末整理/README.md) |
+| 成果展示網站 | 現代軟體工程年度技術報告（上台簡報用） | HTML / Tailwind CDN / Vanilla JS | [🌐 線上瀏覽](https://chifeng-chiu.github.io/_se/showcase/)｜[showcase/](showcase/) |
 
 > 最後更新：2026-12-07
