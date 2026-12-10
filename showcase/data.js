@@ -1066,6 +1066,45 @@ python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000`
       links: [
         { label: 'Cloudflare 線上展示 ↗', url: 'https://frosty-king-4c81.s111410543.workers.dev/', kind: 'cloudflare' }
       ],
+      cloudflareGuide: {
+        kicker: 'CLOUDFLARE STATIC ASSETS & EDGE ARCHITECTURE',
+        title: 'Cloudflare 架設流程與邊緣節點原理',
+        subtitle: '整理本週課程實作流程：如何將零後端靜態前端以 Wrangler CLI 推上 Cloudflare Workers Static Assets，並透過全球邊緣網路提供低延遲、自動 HTTPS 的網頁服務。',
+        deploySteps: [
+          {
+            step: '01',
+            title: '準備靜態前端與 wrangler.toml 設定',
+            detail: '整理單一 index.html 靜態頁面，於專案根目錄建立 wrangler.toml，指定專案名稱（name = "frosty-king-4c81"）、相容日期（compatibility_date）與 [assets] directory = "."（binding = "ASSETS"）。'
+          },
+          {
+            step: '02',
+            title: 'Wrangler CLI 登入與權限驗證',
+            detail: '透過 npx wrangler login 開啟瀏覽器完成 Cloudflare 帳號 OAuth 授權登入，並可執行 npx wrangler whoami 確認本機憑證與目標部署帳號無誤。'
+          },
+          {
+            step: '03',
+            title: '單指令部署至 Workers Static Assets',
+            detail: '執行 npx wrangler deploy，Wrangler 會自動掃描並上傳靜態資源至 Cloudflare Workers Static Assets，數秒內即完成發布並取得可公開訪問的 workers.dev 網址。'
+          }
+        ],
+        edgeConcepts: [
+          {
+            label: 'EDGE POP 就近快取',
+            title: '使用者請求由最近邊緣節點直接回應',
+            detail: '當瀏覽器連線至站點時，Anycast 網路會將請求導向距離使用者最近的 Cloudflare Edge PoP 邊緣節點，直接從快取回傳靜態檔案，避免長距離跨區傳輸造成的高延遲。'
+          },
+          {
+            label: 'AUTO HTTPS / TLS',
+            title: '邊緣自動簽發憑證與全程加密',
+            detail: 'Cloudflare 內建自動化 SSL/TLS 憑證簽發與續期機制，不需自行申請憑證或設定 Nginx 反向代理，開站即具備完整 HTTPS 安全連線。'
+          },
+          {
+            label: 'ZERO-OPS ARCHITECTURE',
+            title: '免維運傳統後端主機與彈性擴展',
+            detail: '無須自建或維護傳統 VM、Linux 主機與負載平衡器；純靜態資源搭配瀏覽器端 Three.js 運算，由全球邊緣網路自動吸收併發流量，達到零維運成本的雲端架設。'
+          }
+        ]
+      },
       overviewParagraphs: [
         '金門的觀星秘境與攝影座標往往零散分佈於部落格與社群貼文，難以從地理與光害維度整體規劃拍攝路線。本專案以「單一 index.html、零後端、零 bundler」的極簡架構，運用 Three.js r160 依真實 WGS84 經緯度投影建構金城、金寧、金湖、金沙、烈嶼五鄉鎮 3D 地形與太武山起伏，將暗空景點化為可互動光點，搭配星空、流星、座標 HUD、羅盤與即時經緯度換算。',
         '除內建 5 個搭配程序化 Canvas 攝影示意圖的精選景點（昔果山海灘、太武山、慈湖、建功嶼、模範街）與 0–100 觀星條件評分（Bortle 1–9 光害尺標、雲量、月相）外，使用者還能直接點擊 3D 地形新增個人「光影足跡」，拖曳照片自動讀取相機／鏡頭／光圈／快門／ISO／GPS 等 EXIF 資訊，壓縮為 JPEG 儲存於本機 LocalStorage，並透過 Cloudflare Workers Static Assets 部署至全球邊緣網路自動啟用 HTTPS。'

@@ -244,6 +244,83 @@
     }).filter(Boolean).join('');
   }
 
+  function renderCloudflareGuideHtml(guide, isPlay = false) {
+    if (!guide) return '';
+    const steps = Array.isArray(guide.deploySteps) ? guide.deploySteps : [];
+    const concepts = Array.isArray(guide.edgeConcepts) ? guide.edgeConcepts : [];
+    if (!steps.length && !concepts.length) return '';
+
+    const kickerCls = isPlay ? 'text-[11px]' : 'text-[10.5px]';
+    const titleCls = isPlay ? 'text-[16px]' : 'text-base';
+    const subCls = isPlay ? 'text-[14px] leading-[1.7]' : 'text-[13px] leading-6';
+    const colHeadCls = isPlay ? 'text-[13.5px]' : 'text-[12.5px]';
+    const itemTitleCls = isPlay ? 'text-[14.5px] leading-[1.55]' : 'text-[13px] leading-5';
+    const itemDescCls = isPlay ? 'text-[14px] leading-[1.72]' : 'text-[12.5px] leading-6';
+    const outerCls = isPlay
+      ? 'mb-3.5 rounded-[6px] border border-[#C2C8CE] bg-[#E7EAED] p-4 sm:p-5'
+      : 'rounded-[6px] border border-[#C2C8CE] bg-[#DCE0E4] p-5';
+    const innerColCls = isPlay
+      ? 'rounded-[6px] border border-[#C8CED4] bg-[#DCE0E4] p-4'
+      : 'rounded-[6px] border border-[#C8CED4] bg-[#E7EAED] p-4';
+
+    return `
+      <section class="${outerCls}" aria-label="${esc(guide.title || 'Cloudflare 架設與邊緣架構')}">
+        <div class="pb-3 border-b border-[#C2C8CE]">
+          <div class="font-mono ${kickerCls} tracking-[0.18em] text-slate-600">${esc(guide.kicker || 'CLOUDFLARE EDGE ARCHITECTURE')}</div>
+          <h4 class="mt-1 ${titleCls} font-bold text-ink flex items-center gap-2">
+            ${icon('cloud', 'w-4 h-4 text-accent shrink-0')}
+            <span>${esc(guide.title || 'Cloudflare 架設流程與邊緣節點原理')}</span>
+          </h4>
+          ${guide.subtitle ? `<p class="mt-1.5 ${subCls} text-slate-700">${esc(guide.subtitle)}</p>` : ''}
+        </div>
+
+        <div class="mt-4 grid lg:grid-cols-12 gap-4">
+          ${steps.length ? `
+            <div class="lg:col-span-6 ${innerColCls}">
+              <div class="font-mono text-[10.5px] tracking-[0.16em] text-slate-500">DEPLOYMENT WORKFLOW</div>
+              <div class="mt-0.5 ${colHeadCls} font-bold text-ink flex items-center gap-1.5">
+                ${icon('terminal', 'w-3.5 h-3.5 text-accent shrink-0')}
+                <span>靜態網站架設步驟</span>
+              </div>
+              <div class="mt-3 space-y-2.5">
+                ${steps.map((s) => `
+                  <div class="rounded-[6px] border border-[#C2C8CE] bg-[#D1D5D9] px-3.5 py-2.5">
+                    <div class="flex items-center gap-2">
+                      <span class="rounded-[6px] border border-[#1B3D58] bg-accent text-white px-1.5 py-0.5 font-mono text-[10px] font-semibold shrink-0">STEP ${esc(s.step)}</span>
+                      <span class="${itemTitleCls} font-bold text-ink">${esc(s.title)}</span>
+                    </div>
+                    <p class="mt-1.5 ${itemDescCls} text-slate-700">${esc(s.detail)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${concepts.length ? `
+            <div class="lg:col-span-6 ${innerColCls}">
+              <div class="font-mono text-[10.5px] tracking-[0.16em] text-slate-500">EDGE ARCHITECTURE</div>
+              <div class="mt-0.5 ${colHeadCls} font-bold text-ink flex items-center gap-1.5">
+                ${icon('globe', 'w-3.5 h-3.5 text-accent shrink-0')}
+                <span>Cloudflare 邊緣節點與運作原理</span>
+              </div>
+              <div class="mt-3 space-y-2.5">
+                ${concepts.map((c) => `
+                  <div class="rounded-[6px] border border-[#C2C8CE] bg-[#D1D5D9] px-3.5 py-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="rounded-[6px] border border-[#AEB6BF] bg-[#E7EAED] text-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold shrink-0">${esc(c.label)}</span>
+                      <span class="${itemTitleCls} font-bold text-ink">${esc(c.title)}</span>
+                    </div>
+                    <p class="mt-1.5 ${itemDescCls} text-slate-700">${esc(c.detail)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      </section>
+    `;
+  }
+
   function buildPlayDetailHtml(proj) {
     if (!proj) return '';
     const cards = [];
@@ -359,7 +436,8 @@
       }
     }
 
-    if (!cards.length) return '';
+    const cfGuideHtml = renderCloudflareGuideHtml(proj.cloudflareGuide, true);
+    if (!cfGuideHtml && !cards.length) return '';
 
     const gridCols = cards.length === 3
       ? 'lg:grid-cols-3'
@@ -367,7 +445,7 @@
         ? 'lg:grid-cols-2'
         : 'grid-cols-1';
 
-    return `<div class="grid ${gridCols} gap-3">${cards.join('')}</div>`;
+    return `${cfGuideHtml}${cards.length ? `<div class="grid ${gridCols} gap-3">${cards.join('')}</div>` : ''}`;
   }
 
   function clearPlayDetailPanel() {
@@ -776,6 +854,7 @@
 
         <!-- Lower Technical Whitepaper (Always Expanded in Normal Mode; Hidden in Play Mode) -->
         <div class="stage-whitepaper p-6 sm:p-7 space-y-6 bg-white">
+          ${renderCloudflareGuideHtml(proj.cloudflareGuide, false)}
           <div class="grid lg:grid-cols-12 gap-6">
             <div class="lg:col-span-6 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5">
               <div class="kicker">BACKGROUND & GOAL</div>
