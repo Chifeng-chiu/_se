@@ -266,12 +266,38 @@
         linear-gradient(180deg, rgba(243, 245, 247, 0.72) 0%, rgba(215, 221, 227, 0.85) 100%),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
     }
-    body.play-mode .stage-primary-grid {
+    body.play-mode .stage-play-inner {
       margin: auto;
       max-width: 80rem;
       width: 100%;
+    }
+    body.play-mode .stage-primary-grid {
+      width: 100%;
       align-items: center;
       border-bottom: 0;
+    }
+    body.play-mode .play-detail-panel {
+      margin: 0 2rem 1.5rem;
+      padding: 1rem 1.25rem;
+      background-color: #DCE0E4;
+      border: 1px solid #C2C8CE;
+      border-radius: 6px;
+    }
+    body.play-mode .play-detail-card {
+      background-color: #E7EAED;
+      border: 1px solid #C8CED4;
+      border-radius: 6px;
+    }
+    body.play-mode .play-detail-item {
+      background-color: #D1D5D9;
+      border: 1px solid #C2C8CE;
+      border-radius: 6px;
+    }
+    @media (max-width: 640px) {
+      body.play-mode .play-detail-panel {
+        margin: 0 1rem 1.25rem;
+        padding: 0.875rem;
+      }
     }
     body.play-mode .stage-left-col {
       border-right: 0;

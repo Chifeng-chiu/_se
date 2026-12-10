@@ -228,11 +228,184 @@
     updateAutoPlayButtonState();
   }
 
+  function formatPlayArchRows(rows) {
+    return (rows || []).map((row) => {
+      const cells = (Array.isArray(row) ? row : []).map((c) => String(c ?? '').trim()).filter(Boolean);
+      if (!cells.length) return '';
+      const isHttpVerb = /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i.test(cells[0]) && cells.length >= 2;
+      const head = isHttpVerb ? `${cells[0]} ${cells[1]}` : cells[0];
+      const tail = (isHttpVerb ? cells.slice(2) : cells.slice(1)).join(' · ');
+      return `
+        <div class="play-detail-item px-2.5 py-2">
+          <div class="font-mono text-[11px] font-semibold text-ink leading-5 break-words">${esc(head)}</div>
+          ${tail ? `<p class="mt-0.5 text-[11.5px] leading-5 text-slate-700">${esc(tail)}</p>` : ''}
+        </div>
+      `;
+    }).filter(Boolean).join('');
+  }
+
+  function buildPlayDetailHtml(proj) {
+    if (!proj) return '';
+    const cards = [];
+
+    const overviewItems = (proj.overviewParagraphs || [])
+      .map((p) => String(p ?? '').trim())
+      .filter(Boolean);
+
+    if (overviewItems.length) {
+      cards.push(`
+        <div class="play-detail-card p-3.5 flex flex-col min-w-0">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#C8CED4]">
+            <div>
+              <div class="font-mono text-[9.5px] tracking-[0.18em] text-slate-500">BACKGROUND & GOAL</div>
+              <h4 class="mt-0.5 text-[13px] font-bold text-ink flex items-center gap-1.5">
+                ${icon('file-text', 'w-3.5 h-3.5 text-accent shrink-0')}
+                <span>專案背景與設計目標</span>
+              </h4>
+            </div>
+          </div>
+          <div class="mt-2.5 space-y-2 text-[12px] leading-6 text-slate-700 max-h-[210px] overflow-y-auto light-scroll pr-1">
+            ${overviewItems.map((p) => `<p>${esc(p)}</p>`).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    const highlightItems = (proj.highlights || []).filter(
+      (hl) => hl && (String(hl.title ?? '').trim() || String(hl.detail ?? '').trim())
+    );
+
+    if (highlightItems.length) {
+      cards.push(`
+        <div class="play-detail-card p-3.5 flex flex-col min-w-0">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#C8CED4]">
+            <div>
+              <div class="font-mono text-[9.5px] tracking-[0.18em] text-slate-500">ENGINEERING HIGHLIGHTS</div>
+              <h4 class="mt-0.5 text-[13px] font-bold text-ink flex items-center gap-1.5">
+                ${icon('shield-check', 'w-3.5 h-3.5 text-accent shrink-0')}
+                <span>工程亮點與防呆設計</span>
+              </h4>
+            </div>
+          </div>
+          <div class="mt-2.5 space-y-2 max-h-[210px] overflow-y-auto light-scroll pr-1">
+            ${highlightItems.map((hl) => {
+              const titleText = String(hl.title ?? '').trim();
+              const detailText = String(hl.detail ?? '').trim();
+              return `
+                <div class="play-detail-item px-2.5 py-2">
+                  ${titleText ? `
+                    <div class="text-[12px] font-bold text-ink flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>
+                      <span>${esc(titleText)}</span>
+                    </div>
+                  ` : ''}
+                  ${detailText ? `<p class="mt-0.5 text-[11.5px] leading-5 text-slate-700">${esc(detailText)}</p>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    const arch = proj.architectureSection;
+    if (arch) {
+      const archDesc = String(arch.description ?? '').trim();
+      const archTitle = String(arch.title ?? '').trim();
+      let rowsHtml = '';
+
+      if (arch.kind === 'dual-tables') {
+        const primaryHtml = formatPlayArchRows(arch.primaryRows);
+        const secondaryHtml = formatPlayArchRows(arch.secondaryRows);
+        const primaryTitle = String(arch.primaryTitle ?? '').trim();
+        const secondaryTitle = String(arch.secondaryTitle ?? '').trim();
+        const parts = [];
+        if (primaryHtml) {
+          parts.push(`
+            ${primaryTitle ? `<div class="font-mono text-[10px] font-semibold text-slate-600 mb-1.5">${esc(primaryTitle)}</div>` : ''}
+            <div class="space-y-1.5">${primaryHtml}</div>
+          `);
+        }
+        if (secondaryHtml) {
+          parts.push(`
+            ${secondaryTitle ? `<div class="font-mono text-[10px] font-semibold text-slate-600 mt-2.5 mb-1.5">${esc(secondaryTitle)}</div>` : ''}
+            <div class="space-y-1.5">${secondaryHtml}</div>
+          `);
+        }
+        rowsHtml = parts.join('');
+      } else {
+        const singleHtml = formatPlayArchRows(arch.rows);
+        if (singleHtml) rowsHtml = `<div class="space-y-1.5">${singleHtml}</div>`;
+      }
+
+      if (archDesc || rowsHtml) {
+        cards.push(`
+          <div class="play-detail-card p-3.5 flex flex-col min-w-0">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#C8CED4]">
+              <div>
+                <div class="font-mono text-[9.5px] tracking-[0.18em] text-slate-500">ARCHITECTURE & MODULES</div>
+                <h4 class="mt-0.5 text-[13px] font-bold text-ink flex items-center gap-1.5">
+                  ${icon('layers', 'w-3.5 h-3.5 text-accent shrink-0')}
+                  <span>${esc(archTitle || '核心模組與功能職責')}</span>
+                </h4>
+              </div>
+            </div>
+            <div class="mt-2.5 space-y-2 max-h-[210px] overflow-y-auto light-scroll pr-1">
+              ${archDesc ? `<p class="text-[12px] leading-5 text-slate-700">${esc(archDesc)}</p>` : ''}
+              ${rowsHtml}
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    if (!cards.length) return '';
+
+    const gridCols = cards.length === 3
+      ? 'lg:grid-cols-3'
+      : cards.length === 2
+        ? 'lg:grid-cols-2'
+        : 'grid-cols-1';
+
+    return `<div class="grid ${gridCols} gap-3">${cards.join('')}</div>`;
+  }
+
+  function clearPlayDetailPanel() {
+    const panel = $('#play-detail-panel');
+    if (!panel) return;
+    panel.innerHTML = '';
+    panel.classList.add('hidden');
+  }
+
+  function renderPlayDetailPanel(proj) {
+    const panel = $('#play-detail-panel');
+    if (!panel) return;
+    if (!playMode || !proj) {
+      clearPlayDetailPanel();
+      return;
+    }
+
+    const html = buildPlayDetailHtml(proj);
+    if (!html) {
+      clearPlayDetailPanel();
+      return;
+    }
+
+    panel.innerHTML = html;
+    panel.classList.remove('hidden');
+    $$('.light-scroll', panel).forEach((el) => { el.scrollTop = 0; });
+    refreshIcons();
+  }
+
   function enterPlayMode() {
     if (playMode) return;
     playMode = true;
     document.body.classList.add('play-mode');
     syncPlayModeUI();
+    renderPlayDetailPanel(PROJECTS[activeIndex]);
+
+    const primaryWrap = $('.stage-primary-wrap');
+    if (primaryWrap) primaryWrap.scrollTop = 0;
 
     if (document.activeElement && typeof document.activeElement.blur === 'function') {
       document.activeElement.blur();
@@ -254,6 +427,7 @@
     stopAutoPlayLoop();
     autoPlayElapsed = 0;
     visualHovered = false;
+    clearPlayDetailPanel();
     document.body.classList.remove('play-mode');
     syncPlayModeUI();
 
@@ -452,7 +626,8 @@
 
         <!-- Primary Stage: Side-by-side at md (768px+) so projector & laptop never stack awkwardly -->
         <div class="stage-primary-wrap">
-          <div class="stage-primary-grid grid md:grid-cols-12 border-b border-slate-200/80">
+          <div class="stage-play-inner">
+            <div class="stage-primary-grid grid md:grid-cols-12 border-b border-slate-200/80">
             <!-- Left: Crisp Presentation Points -->
             <div class="stage-left-col md:col-span-5 p-6 sm:p-7 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-200/80">
               <div>
@@ -523,6 +698,10 @@
             <div class="stage-visual-col md:col-span-7 p-5 sm:p-7 bg-slate-50/55 flex flex-col justify-center">
               <div id="stage-visual-host"></div>
             </div>
+            </div>
+
+            <!-- Play Mode Bottom Detail Panel (Synced dynamically on project switch; cleared when exiting) -->
+            <section id="play-detail-panel" class="play-detail-panel hidden" aria-label="播放模式專案重點說明"></section>
           </div>
         </div>
 
@@ -634,6 +813,11 @@
 
     mountVisualPanel($('#stage-visual-host', host), proj);
     syncPlayModeUI();
+    renderPlayDetailPanel(proj);
+    if (playMode) {
+      const primaryWrap = $('.stage-primary-wrap', host);
+      if (primaryWrap) primaryWrap.scrollTop = 0;
+    }
     refreshIcons();
   }
 
