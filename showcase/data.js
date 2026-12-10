@@ -208,6 +208,7 @@ window.SHOWCASE_DATA = {
       techTags: ['Python 標準函式庫', 'urllib', 'argparse', 'JSON Parsing', 'HTTP GET', 'CLI'],
       githubDirUrl: 'https://github.com/Chifeng-chiu/_se/tree/main/HW1',
       githubReadmeUrl: 'https://github.com/Chifeng-chiu/_se/blob/main/HW1/README.md',
+      links: [],
       overviewParagraphs: [
         '本專案為現代軟體工程課程的第一個實作單元，聚焦於「不依賴第三方套件、直擊底層協定與命令列介面設計」。透過 Python 標準函式庫中的 urllib 與 argparse，手工打造出具備基本 curl 行為的命令列網路請求工具 my_curl.py，能在任何標準 Python 環境中直接發送 HTTP GET 請求並擷取網頁 HTML 原始碼或 RESTful API 回傳內容。',
         '除了通用的原始碼抓取與 API 除錯輸出外，工具進一步針對 MLB 官方公開賽程 API（statsapi.mlb.com）設計了特製化解析管線：當偵測到賽程 JSON 結構時，會自動過濾冗長巢狀欄位，精煉轉換為「客場 VS 主場 | 比賽地點 | 賽事狀態」的純文字即時播報清單，同時內建網址與連線例外攔截機制，確保遇到無效 URL 時能印出清楚錯誤提示而不崩潰。'
@@ -310,6 +311,7 @@ python my_curl.py "https://statsapi.mlb.com/api/v1/schedule?sportId=1&teamId=119
       techTags: ['Flask 3.0', 'SQLite', 'flask-cors', 'RESTful API', '原生 JS', 'React 18 + axios'],
       githubDirUrl: 'https://github.com/Chifeng-chiu/_se/tree/main/HW2',
       githubReadmeUrl: 'https://github.com/Chifeng-chiu/_se/blob/main/HW2/README.md',
+      links: [],
       overviewParagraphs: [
         '本專案以 Flask 3.0 與 SQLite 建構完整校務資訊系統後端，並同時提供「Flask 內建 Jinja2 樣板＋原生 JavaScript」以及「獨立 React 18 + axios 對照版前端」兩種實作，完整驗證前後端分離與 RESTful API 設計原則。系統首次啟動時會由 init_db.py 自動建立 6 張關聯資料表並寫入種子資料（含測試學生王小明與 4 門 CS 課程），達到開箱即測的部署體驗。',
         '業務流程完整覆蓋校園高頻情境：帳號登入依 role 自動分流學生與管理員介面；學生可查詢指定學期（CURRENT_SEMESTER = 113-1）已選上課程並繪製星期課表、執行即時名額控管的線上加退選，以及提交涵蓋病假／事假／公假／喪假／其他的電子假單；管理員則於專屬後台檢視所有待審核假單，一鍵完成「已批准」或「退回」簽核作業。'
@@ -451,6 +453,9 @@ npm start`
       techTags: ['Python 3.10+', 'Tkinter / ttk', 'ESPN API', 'WinRT Toast', 'unittest (47 tests)', 'GitHub Actions', 'PyInstaller'],
       githubDirUrl: 'https://github.com/Chifeng-chiu/_se/tree/main/HW3',
       githubReadmeUrl: 'https://github.com/Chifeng-chiu/_se/blob/main/HW3/README.md',
+      links: [
+        { label: 'GitHub Actions CI ↗', url: 'https://github.com/Chifeng-chiu/_se/actions/workflows/hw3.yml', kind: 'github' }
+      ],
       overviewParagraphs: [
         'NBA 賽程、戰績與逐場數據雖可透過免費無需金鑰的 ESPN 公開 API 取得，但日常看球痛點在於「不想反覆開瀏覽器搜尋、不想錯過關鍵開賽與完賽時刻、關注兩隊互打時通知容易誤報」。NBA Tracker 將公開 API 轉化為個人化桌面事件通知服務，只使用 Python 3.10+ 標準函式庫與內建 Tkinter，無需 pip install 即可執行，並宣告 Per-Monitor V2 高 DPI 適配，在 4K 投影環境下依然銳利清晰。',
         '系統完整實作七大功能分頁、可拖曳置頂的迷你比分小工具、背景執行緒非阻塞刷新（Queue 排水機制）、Canvas 自繪賽季勝率折線與淨勝分長條圖、以及 2,000 次蒙地卡羅季後賽晉級機率模擬。工程面上更導入分層架構（nba_api / alerts / settings / system / widget）、離線快照錄製回放機制（record_demo.py + demo_offline.py）、47 項離線 unittest + mock 單元測試，以及 GitHub Actions 自動測試與 PyInstaller Windows .exe 打包管線。'
@@ -572,6 +577,10 @@ python 測試_邊界.py`
       techTags: ['Git', 'GitHub CLI (gh)', 'Branch / Merge', 'Organization Fork', 'Pull Request', 'REST API Patch'],
       githubDirUrl: 'https://github.com/Chifeng-chiu/_se/tree/main/HW4',
       githubReadmeUrl: 'https://github.com/Chifeng-chiu/_se/blob/main/HW4/README.md',
+      links: [
+        { label: 'GitHub 組織 Repo ↗', url: 'https://github.com/feng-organization/my-test', kind: 'github' },
+        { label: 'GitHub PR #1 ↗', url: 'https://github.com/feng-organization/my-test/pull/1', kind: 'github' }
+      ],
       overviewParagraphs: [
         '現代軟體工程極度仰賴可稽核的團隊版控流程。本作業以真實 GitHub Organization 專案 feng-organization/my-test 作為上游母專案，完整實戰並驗證「開立功能分支（developGitBranch）→ 提交變更 → 發起並合併 Pull Request #1 → 跨帳號 Fork 至個人空間（Chifeng-chiu/my-test）→ 解決分歧歷史並推進變更」四大核心協作環節。',
         '實作過程中更遭遇真實企業團隊常見的權限阻擋：在 Organization 內嘗試 Fork 私有專案時按鈕無反應。透過 GitHub CLI（gh api）查詢 Org 策略欄位 members_can_fork_private_repositories，精準定位原因並以 Org Admin 權限呼叫 PATCH API 解鎖，完整記錄每個 commit hash、PR 合併時間戳記與本地分歧處理指令。'
@@ -690,6 +699,7 @@ git push origin main`
       techTags: ['Docker Compose', 'Nginx (Alpine)', 'Node.js 20 + Express', 'Python 3.11 + FastAPI', 'PostgreSQL 15', 'Adminer', 'psutil'],
       githubDirUrl: 'https://github.com/Chifeng-chiu/_se/tree/main/HW5',
       githubReadmeUrl: 'https://github.com/Chifeng-chiu/_se/blob/main/HW5/README.md',
+      links: [],
       overviewParagraphs: [
         '為解決傳統開發「在我電腦上可以跑，換台機器部署就失敗」的環境漂移問題，本專案系統性整理 Docker 三大核心概念（Image 映像檔、Container 容器、Volume 持久化資料卷），並使用 Docker Compose 編排一套真實運作的五容器微服務架構。所有服務透過獨立自訂網路 app-network 進行內部 DNS 通訊，對外僅暴露最小必要連接埠。',
         '架構以 Nginx（:8080）作為統一入口，提供互動式 Web UI 並依路由規則將 /api/python/* 反向代理至 Python FastAPI 系統監控服務（psutil 即時回報 CPU%、Memory%、Hostname 與 Uptime，前端每 3 秒輪詢更新），將 /api/* 反向代理至 Node.js 20 Express 後端執行留言板完整 CRUD，資料持久化寫入掛載 pgdata Volume 的 PostgreSQL 15，並附帶 Adminer（:8081）網頁後台即時檢視資料表。'
@@ -842,6 +852,7 @@ docker compose down`
       techTags: ['FastAPI', 'Docker SDK Sandbox', 'pytest', 'Playwright Chromium', 'httpx.AsyncClient', 'Pillow', 'SQLAlchemy / SQLite', 'Monaco Editor + Chart.js'],
       githubDirUrl: 'https://github.com/Chifeng-chiu/_se/tree/main/HW6',
       githubReadmeUrl: 'https://github.com/Chifeng-chiu/_se/blob/main/HW6/README.md',
+      links: [],
       overviewParagraphs: [
         'TestPulse Omni 是一套為軟體工程全生命週期打造的六合一自動化測試平台，將單元測試、多步驟整合測試、瀏覽器端對端（E2E）測試、高併發效能壓測、Web 資安無害探測與 UI 視覺回歸比對整合於單一 Web 儀表板中。前端結合 Monaco Editor 程式碼編輯器與 Chart.js 效能雙軸圖表；後端則以 FastAPI + SQLAlchemy + SQLite 統籌執行引擎，並將所有執行歷程與報告寫入 test_history 資料表供查詢與統計。',
         '平台最核心的工程亮點在於「高安全性隔離與真實場景防呆」：單元測試並非直接於主機 eval 程式碼，而是透過 Docker SDK 動態建立 testpulse-pytest:latest 一次性容器，嚴格施以無網路、無 capabilities、nobody 使用者、256MB 記憶體、0.5 CPU 與 5 秒逾時強殺限制；視覺回歸更以 SHA-256 雜湊隔離不同 viewport 的 Baseline，並加上 async lock 避免初次建立基準圖時的競態條件。'
@@ -1048,6 +1059,10 @@ python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000`
       githubDirUrl: 'https://github.com/Chifeng-chiu/_se/tree/main/HW7',
       githubReadmeUrl: 'https://github.com/Chifeng-chiu/_se/blob/main/HW7/README.md',
       liveUrl: 'https://frosty-king-4c81.s111410543.workers.dev/',
+      deployUrl: 'https://frosty-king-4c81.s111410543.workers.dev/',
+      links: [
+        { label: 'Cloudflare 線上展示 ↗', url: 'https://frosty-king-4c81.s111410543.workers.dev/', kind: 'cloudflare' }
+      ],
       overviewParagraphs: [
         '金門的觀星秘境與攝影座標往往零散分佈於部落格與社群貼文，難以從地理與光害維度整體規劃拍攝路線。本專案以「單一 index.html、零後端、零 bundler」的極簡架構，運用 Three.js r160 依真實 WGS84 經緯度投影建構金城、金寧、金湖、金沙、烈嶼五鄉鎮 3D 地形與太武山起伏，將暗空景點化為可互動光點，搭配星空、流星、座標 HUD、羅盤與即時經緯度換算。',
         '除內建 5 個搭配程序化 Canvas 攝影示意圖的精選景點（昔果山海灘、太武山、慈湖、建功嶼、模範街）與 0–100 觀星條件評分（Bortle 1–9 光害尺標、雲量、月相）外，使用者還能直接點擊 3D 地形新增個人「光影足跡」，拖曳照片自動讀取相機／鏡頭／光圈／快門／ISO／GPS 等 EXIF 資訊，壓縮為 JPEG 儲存於本機 LocalStorage，並透過 Cloudflare Workers Static Assets 部署至全球邊緣網路自動啟用 HTTPS。'
@@ -1165,6 +1180,9 @@ wrangler deploy   # 正式發布至 https://frosty-king-4c81.s111410543.workers.
       githubDirUrl: 'https://github.com/Chifeng-chiu/_se/tree/main/HW8/pyvision-bot',
       githubReadmeUrl: 'https://github.com/Chifeng-chiu/_se/blob/main/HW8/pyvision-bot/README.md',
       liveUrl: 'https://pypi.org/project/pyvision-bot/',
+      links: [
+        { label: 'PyPI 套件 ↗', url: 'https://pypi.org/project/pyvision-bot/', kind: 'live' }
+      ],
       overviewParagraphs: [
         '第 10 週作業的核心目標是完成「從個人腳本到標準化公開軟體套件」的工程躍遷，將自行設計開發的影像自動化函式庫 pyvision-bot 依 PEP 規範完成打包、驗證（twine check）並正式發佈至全球 PyPI 套件庫，支援 Python 3.9+ 與完整靜態型別註記（附 py.typed）。',
         '套件底層以 OpenCV cv2.matchTemplate（TM_CCOEFF_NORMED）進行高效率灰階模板比對，並透過抽象類別 BaseBackend 解耦操作後端：內建 DesktopBackend（mss 截圖 + pyautogui 操作）與 ADBBackend（adb exec-out screencap 記憶體串流解碼不寫暫存檔 + adb shell input），提供 ROI 區域找圖自動換算全螢幕絕對座標、find_all 非極大值抑制（NMS）多目標去重、wait_and_click 輪詢等待，以及含隨機微延遲與座標 jitter 偏移的擬人化操作。'
@@ -1297,6 +1315,7 @@ pytest`
       techTags: ['Python 3.10+', 'openai SDK', 'python-dotenv', 'Memory 滑動視窗', 'RAG Chunking', 'Tool Calling JSON Schema', 'Agent Harness', 'OpenAI / Gemini / Ollama'],
       githubDirUrl: 'https://github.com/Chifeng-chiu/_se/tree/main/HW9/llm-to-agent',
       githubReadmeUrl: 'https://github.com/Chifeng-chiu/_se/blob/main/HW9/llm-to-agent/README.md',
+      links: [],
       overviewParagraphs: [
         '許多開發者透過高階框架快速拼出 AI Agent Demo，但一旦遇到「模型沒產出 tool_calls、記憶被意外截斷、工具參數型別錯誤或迴圈失控」時往往無從除錯。本專題反其道而行，刻意不使用 LangChain、LlamaIndex、CrewAI 或 AutoGen，僅依賴 openai 官方 SDK 與 python-dotenv，以「每一階段只新增一層能力」的方式，搭配 8 章系統化白話技術文件，完整揭露 Agent 底層運作原理。',
         '系統總架構凝練為一句核心準則：「LLM 負責決定，Harness 負責控制，Tool 負責行動，Memory 負責記得，RAG 負責查資料。」所有 5 支範例程式均共用同一組 .env 設定（OPENAI_BASE_URL / OPENAI_API_KEY / OPENAI_MODEL），可無縫切換 OpenAI、Google Gemini OpenAI 相容端點（/v1beta/openai/）或本地 Ollama（如 qwen2.5:7b），並將步數上限、token 預算、錯誤自癒與可觀測性完全攤在陽光下。'
@@ -1449,6 +1468,10 @@ python examples/step5_mini_agent.py --interactive`
       techTags: ['Lean 4', '零 Mathlib 依賴', '4 條透明公理', 'AxiomAudit CI', 'Minilib.Grind', 'budget.sh', '形式化驗證'],
       githubDirUrl: 'https://github.com/Chifeng-chiu/_se/tree/main/HW10',
       githubReadmeUrl: 'https://github.com/Chifeng-chiu/_se/blob/main/HW10/README_Week13.md',
+      links: [
+        { label: 'lean-minilib GitHub ↗', url: 'https://github.com/ccc-lean/lean-minilib/', kind: 'github' },
+        { label: 'GitHub Pages 參考書 ↗', url: 'https://ccc-lean.github.io/lean-minilib-books/book/html/Logic.html', kind: 'pages' }
+      ],
       overviewParagraphs: [
         '本週專題深入探索「形式化驗證（Formal Verification）」如何透過定理證明器 Lean 4 確保數學與軟體邏輯達到 100% 機器可驗證的正確性。mini-lean-lib（「small mathlib」）刻意不依賴龐大的 Mathlib，僅建構於 Lean 4 Core 之上，以嚴格分層、單向依賴（上層只依賴下層、零循環）的架構，從命題邏輯與集合論一路推進至數論、群環域、一般 n×n 行列式與 Cayley–Hamilton、實分析與 Riemann／Lebesgue 積分、測度論與中央極限定理（CLT）、Banach／Hilbert 泛函分析，以及複變 Goursat／Cauchy 積分公式與代數基本定理（FTA）。',
         '在軟體工程治理面向，專案於 roadmap.md 中完整展現了極具典範意義的演化紀律：從 v0.25 建立 scripts/AxiomAudit.lean 自動對每一條定理、定義與實例執行公理稽核（絕不容許 sorryAx 或白名單外公理），到 v0.26 拆解過胖的 Calculus.lean、v1.1–v1.7 引入 Minilib.Grind 橋接 Lean Core 的 grind tactic 使乾淨重建時間由 19.9 秒驟降至 8.4 秒（-58%），再透過 budget.sh 強制控管「單檔 ≤ 1,000 行、單一證明 ≤ 120 行」的可讀性紀律。'
@@ -1582,6 +1605,7 @@ lake env lean scripts/AxiomAudit.lean
       techTags: ['FastAPI', 'WebSocket', 'React + Vite + TS', 'Chrome Extension MV3', '四維度多模態鑑識', 'imageio-ffmpeg', 'Monorepo'],
       githubDirUrl: 'https://github.com/Chifeng-chiu/_se/tree/main/DeepShield',
       githubReadmeUrl: 'https://github.com/Chifeng-chiu/_se/blob/main/DeepShield/README.md',
+      links: [],
       overviewParagraphs: [
         '面對生成式 AI 語音複製與即時換臉深偽詐騙日益氾濫的威脅，期中整合專題 DeepShield 設計出一套「事前即時預警＋事後深度鑑識」的雙層防禦 Monorepo 系統。系統共用同一座 FastAPI 多模態鑑識引擎（backend/），分別驅動以 React + Vite + TypeScript + Tailwind 建構的「模式 A：事後鑑定所 Web Dashboard」，以及能常駐瀏覽器視訊與影音頁面的「模式 B：Chrome Extension MV3 即時防護盾」。',
         '後端 services/ 內建四大物理特徵與語意分析模組——語音鑑識（30%）、視覺深偽（30%）、唇音同步（15%）與防詐語意（25%）——由 orchestrator.py 加權融合計算總體偽造機率並轉換為直覺信任分數（trust_score = 100 - fake_probability）。架構上不僅內建免模型即可運作的啟發式物理特徵 Baseline，更於各分析器預留 *_MODEL_PATH 與 load_deep_model() 接口，隨時可無痛掛載 Xception、EfficientNet、Wav2Vec2 與 Whisper 等預訓練深度學習權重。'

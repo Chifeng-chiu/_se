@@ -568,6 +568,92 @@
     }
   }
 
+  function renderProjectLinksHtml(proj) {
+    if (!proj) return '';
+    const normalizeUrl = (u) => String(u ?? '').trim().replace(/\/+$/, '');
+    const isValidHttpUrl = (u) => /^https?:\/\//i.test(String(u ?? '').trim());
+
+    const seen = new Set();
+    if (isValidHttpUrl(proj.githubDirUrl)) seen.add(normalizeUrl(proj.githubDirUrl));
+    if (isValidHttpUrl(proj.githubReadmeUrl)) seen.add(normalizeUrl(proj.githubReadmeUrl));
+
+    const extraLinks = [];
+    const pushLink = (item) => {
+      if (!item || !isValidHttpUrl(item.url)) return;
+      const url = String(item.url).trim();
+      const key = normalizeUrl(url);
+      if (seen.has(key)) return;
+      seen.add(key);
+      const label = String(item.label ?? '').trim();
+      if (!label) return;
+      extraLinks.push({ label, url, kind: item.kind || 'live' });
+    };
+
+    if (Array.isArray(proj.links)) {
+      proj.links.forEach(pushLink);
+    }
+
+    const fallbackDeploy = proj.deployUrl || proj.liveUrl;
+    if (isValidHttpUrl(fallbackDeploy)) {
+      const isCloudflare = /workers\.dev|pages\.dev|cloudflare/i.test(fallbackDeploy);
+      pushLink({
+        label: isCloudflare ? 'Cloudflare 線上展示 ↗' : (proj.id === 'hw8' ? 'PyPI 套件 ↗' : '線上展示 ↗'),
+        url: fallbackDeploy,
+        kind: isCloudflare ? 'cloudflare' : 'live'
+      });
+    }
+
+    const renderExtraBtn = (link) => {
+      if (link.kind === 'cloudflare' || link.kind === 'live') {
+        const ic = link.kind === 'cloudflare' ? 'cloud' : 'external-link';
+        return `
+          <a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 rounded-[6px] border border-[#1B3D58] bg-accent text-white px-3 py-1.5 text-xs font-semibold hover:bg-[#1B3D58] transition">
+            ${icon(ic, 'w-3.5 h-3.5')} ${esc(link.label)}
+          </a>
+        `;
+      }
+      if (link.kind === 'github') {
+        return `
+          <a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 rounded-[6px] border border-[#C2C8CE] bg-[#E7EAED] text-ink px-3 py-1.5 text-xs font-semibold hover:bg-[#D1D5D9] transition">
+            ${icon('github', 'w-3.5 h-3.5')} ${esc(link.label)}
+          </a>
+        `;
+      }
+      return `
+        <a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 rounded-[6px] border border-[#C2C8CE] bg-[#DCE0E4] text-ink px-3 py-1.5 text-xs font-semibold hover:bg-[#D1D5D9] transition">
+          ${icon('globe', 'w-3.5 h-3.5')} ${esc(link.label)}
+        </a>
+      `;
+    };
+
+    const parts = [
+      ...extraLinks.map(renderExtraBtn)
+    ];
+
+    if (isValidHttpUrl(proj.githubDirUrl)) {
+      parts.push(`
+        <a href="${esc(proj.githubDirUrl)}" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 rounded-[6px] border border-[#11161C] bg-ink text-white px-3 py-1.5 text-xs font-semibold hover:bg-slate-800 transition">
+          ${icon('github', 'w-3.5 h-3.5')} 原始碼
+        </a>
+      `);
+    }
+
+    if (isValidHttpUrl(proj.githubReadmeUrl)) {
+      parts.push(`
+        <a href="${esc(proj.githubReadmeUrl)}" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 rounded-[6px] border border-[#C2C8CE] bg-[#E7EAED] text-slate-800 px-3 py-1.5 text-xs font-semibold hover:bg-[#D1D5D9] transition">
+          ${icon('book-open', 'w-3.5 h-3.5')} README
+        </a>
+      `);
+    }
+
+    return parts.join('');
+  }
+
   /* ================= CLEAN STAGE + COLLAPSIBLE README DRAWER ================= */
   function renderStage(proj, index) {
     const host = $('#console-stage');
@@ -672,24 +758,7 @@
                 </div>
 
                 <div class="flex flex-wrap gap-2">
-                  ${proj.liveUrl ? `
-                    <a href="${esc(proj.liveUrl)}" target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-1.5 rounded-full bg-accent text-white px-3.5 py-2 text-xs font-semibold hover:bg-blue-700 transition shadow-sm">
-                      ${icon('external-link', 'w-3.5 h-3.5')} ${proj.id === 'hw8' ? 'PyPI 套件' : '線上展示'}
-                    </a>
-                  ` : ''}
-                  ${proj.githubDirUrl ? `
-                    <a href="${esc(proj.githubDirUrl)}" target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-1.5 rounded-full bg-ink text-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-800 transition">
-                      ${icon('github', 'w-3.5 h-3.5')} 原始碼
-                    </a>
-                  ` : ''}
-                  ${proj.githubReadmeUrl ? `
-                    <a href="${esc(proj.githubReadmeUrl)}" target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 text-slate-700 px-3.5 py-2 text-xs font-semibold hover:border-slate-300 transition">
-                      ${icon('book-open', 'w-3.5 h-3.5')} README
-                    </a>
-                  ` : ''}
+                  ${renderProjectLinksHtml(proj)}
                 </div>
               </div>
             </div>
