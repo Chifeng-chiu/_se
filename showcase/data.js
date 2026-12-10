@@ -1614,6 +1614,28 @@ lake env lean scripts/AxiomAudit.lean
         '後端 services/ 內建四大物理特徵與語意分析模組——語音鑑識（30%）、視覺深偽（30%）、唇音同步（15%）與防詐語意（25%）——由 orchestrator.py 加權融合計算總體偽造機率並轉換為直覺信任分數（trust_score = 100 - fake_probability）。架構上不僅內建免模型即可運作的啟發式物理特徵 Baseline，更於各分析器預留 *_MODEL_PATH 與 load_deep_model() 接口，隨時可無痛掛載 Xception、EfficientNet、Wav2Vec2 與 Whisper 等預訓練深度學習權重。'
       ],
       visualType: 'deepshield-modes',
+      screenshots: [
+        {
+          src: 'assets/deepshield-01.png',
+          title: '01｜DeepShield Web 鑑識儀表板首頁',
+          caption: '模式 A 事後深度鑑定所主畫面：提供影音檔案拖放上傳、內建深偽示範案例入口與四維度多模態鑑識總覽。'
+        },
+        {
+          src: 'assets/deepshield-02.png',
+          title: '02｜名人深偽示範完整鑑識分析報告',
+          caption: '執行內建深偽示範案例後的完整鑑識報告，呈現總體偽造機率、信任分數儀表與語音／視覺／語意／唇音四維度評分。'
+        },
+        {
+          src: 'assets/deepshield-03.png',
+          title: '03｜可解釋性證據視覺化（XAI 聲譜／熱圖／話術標記）',
+          caption: '呈現音訊頻譜異常、視覺熱力圖與高風險詐騙逐字稿標記，協助使用者直覺掌握判定依據。'
+        },
+        {
+          src: 'assets/deepshield-04.png',
+          title: '04｜LINE 反詐警示圖卡彈窗',
+          caption: '一鍵產生防詐警示圖卡彈窗，方便將深偽風險摘要即時轉傳親友或通報存證。'
+        }
+      ],
       interactiveConfig: {
         weights: [
           {
