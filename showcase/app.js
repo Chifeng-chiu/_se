@@ -1,17 +1,23 @@
 /* ==========================================================================
-   SHOWCASE APP — interactions for the 115-1 software engineering report
-   No build step. Everything runs from index.html + data.js + app.js.
+   SHOWCASE CONSOLE APP — 115-1 現代軟體工程年度技術報告（精簡上台版 v2）
+   1. 單排橫向縮圖預覽列（Thumbnail Dock）取代多排折行按鈕
+   2. 預設維持「精簡上台舞台」（左 3 重點＋口語提詞，右大圖/互動面板），
+      長篇 README 規格與架構表收納於「展開完整技術細節」抽屜中，上台零壓力
+   3. 修正圖片載入狀態切換，並保留全部 21 條驗證相對路徑
    ========================================================================== */
 
 (() => {
   'use strict';
 
   const S = window.SHOWCASE;
+  const D = window.SHOWCASE_DATA;
+  const PROJECTS = (D && D.projects) ? D.projects : [];
+
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  // Lucide removed brand icons, so the GitHub mark is inlined.
-  const githubMark = (cls) => `<svg viewBox="0 0 24 24" fill="currentColor" class="${cls}" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`;
+  const githubMark = (cls) =>
+    `<svg viewBox="0 0 24 24" fill="currentColor" class="${cls}" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`;
 
   const icon = (name, cls = 'w-4 h-4') =>
     name === 'github' ? githubMark(cls) : `<i data-lucide="${name}" class="${cls}"></i>`;
@@ -29,15 +35,7 @@
     }
   };
 
-  const toneClass = {
-    blue: 'text-blue-600 bg-blue-50 border-blue-100',
-    emerald: 'text-emerald-600 bg-emerald-50 border-emerald-100',
-    amber: 'text-amber-600 bg-amber-50 border-amber-100',
-    indigo: 'text-indigo-600 bg-indigo-50 border-indigo-100',
-    sky: 'text-sky-600 bg-sky-50 border-sky-100',
-    rose: 'text-rose-600 bg-rose-50 border-rose-100'
-  };
-
+  /* ================= TOAST & CLIPBOARD ================= */
   let toastTimer = null;
   const toast = (message) => {
     const box = $('#toast');
@@ -65,28 +63,47 @@
         ta.remove();
       }
       toast('已複製到剪貼簿');
-    } catch (error) {
+    } catch (_) {
       toast('複製失敗，請手動選取');
     }
   };
 
-  /* ================= HERO ================= */
+  /* ================= HERO (MISSION CONTROL) ================= */
   function renderHero() {
     const signals = $('#hero-signals');
-    if (signals) {
+    if (signals && S && S.hero) {
+      const dotColor = (tone) => {
+        if (tone === 'emerald') return 'bg-emerald-500';
+        if (tone === 'amber') return 'bg-amber-500';
+        if (tone === 'indigo') return 'bg-indigo-500';
+        if (tone === 'rose') return 'bg-rose-500';
+        return 'bg-blue-500';
+      };
+
       signals.innerHTML = S.hero.signals.map((item) => `
-        <div class="flex items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
+        <button type="button" data-jump-module="${esc(item.target || '')}"
+                class="w-full flex items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 hover:border-blue-300 hover:bg-blue-50/40 transition text-left group">
           <span class="flex items-center gap-2.5">
-            <span class="w-1.5 h-1.5 rounded-full ${item.tone === 'emerald' ? 'bg-emerald-500' : item.tone === 'amber' ? 'bg-amber-500' : item.tone === 'indigo' ? 'bg-indigo-500' : 'bg-blue-500'}"></span>
-            <span class="font-mono text-[10px] tracking-[0.16em] text-slate-500">${esc(item.label)}</span>
+            <span class="w-1.5 h-1.5 rounded-full ${dotColor(item.tone)}"></span>
+            <span class="font-mono text-[10px] tracking-[0.16em] text-slate-500 group-hover:text-ink transition">${esc(item.label)}</span>
           </span>
-          <span class="font-mono text-[10px] font-semibold text-slate-800">${esc(item.value)}</span>
-        </div>
+          <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-slate-800">
+            ${esc(item.value)}
+            <span class="text-slate-300 group-hover:text-accent transition">↗</span>
+          </span>
+        </button>
       `).join('');
+
+      signals.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-jump-module]');
+        if (!btn) return;
+        const idx = PROJECTS.findIndex((p) => p.id === btn.dataset.jumpModule);
+        if (idx >= 0) selectModule(idx, { updateHash: true, scrollToConsole: true, centerDock: true });
+      });
     }
 
     const bars = $('#hero-bars');
-    if (bars) {
+    if (bars && S && S.hero) {
       bars.innerHTML = S.hero.bars.map((value, index) => `
         <div class="flex-1 rounded-t-[3px] ${index === S.hero.bars.length - 1 ? 'bg-accent' : 'bg-blue-200/80'}"
              style="height:${value}%"></div>
@@ -95,359 +112,488 @@
     refreshIcons();
   }
 
-  /* ================= METRICS ================= */
-  function renderMetrics() {
-    const grid = $('#metrics-grid');
-    if (!grid) return;
+  /* ================= HORIZONTAL THUMBNAIL DOCK (STYLE 3) ================= */
+  let activeIndex = 0;
 
-    grid.innerHTML = S.metrics.map((metric) => {
-      const tone = toneClass[metric.accent] || toneClass.blue;
-      if (metric.big) {
-        return `
-          <article class="metric-card ${metric.span} relative h-full rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-sm overflow-hidden flex flex-col">
-            <div class="absolute -right-16 -top-16 w-48 h-48 rounded-full bg-blue-100/70 blur-2xl"></div>
-            <div class="relative flex items-start justify-between">
-              <span class="inline-flex items-center gap-2 rounded-full border ${tone} px-3 py-1 text-[10px] font-mono tracking-[0.14em]">
-                ${icon(metric.icon, 'w-3.5 h-3.5')} CORE UNITS
-              </span>
-              <span class="font-mono text-[10px] text-slate-300 tracking-[0.2em]">01 / 06</span>
-            </div>
-            <div class="relative mt-auto pt-10">
-              <div class="font-display text-7xl sm:text-8xl font-black tracking-[-0.06em] leading-none">${esc(metric.value)}</div>
-              <div class="mt-3 text-lg font-bold">${esc(metric.label)}</div>
-              <p class="mt-1.5 text-[13px] leading-6 text-slate-500">${esc(metric.sub)}</p>
-            </div>
-            <div class="relative mt-6 flex flex-wrap gap-2">
-              <span class="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-[9px] tracking-wider text-slate-500">HW1–HW10</span>
-              <span class="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-[9px] tracking-wider text-slate-500">DEEPSHIELD</span>
-              <span class="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-[9px] tracking-wider text-slate-500">DOCS</span>
-            </div>
-          </article>
-        `;
-      }
+  const dockSnippets = {
+    hw1: '$ python my_curl.py',
+    hw4: '$ gh pr merge 1',
+    hw6: '6-IN-1 DOCKER SANDBOX',
+    hw8: '$ pip install pyvision-bot',
+    hw9: 'STEP 1 → 5 AGENT LOOP',
+    hw10: '0 ERROR · ZERO SORRYAX',
+    deepshield: 'TRUST = 100 - FAKE_PROB'
+  };
 
+  function renderDockCardPreview(proj, isActive) {
+    const codeLabel = proj.id === 'deepshield' ? 'FLAGSHIP' : proj.code;
+    const badgeCls = isActive ? 'bg-blue-600 text-white' : 'bg-slate-950/75 text-white';
+
+    if (proj.coverSrc) {
       return `
-        <article class="metric-card ${metric.span} h-full rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm flex flex-col">
-          <div class="flex items-start justify-between gap-3">
-            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl border ${tone}">
-              ${icon(metric.icon, 'w-4 h-4')}
-            </span>
-            <span class="font-mono text-[9px] tracking-[0.18em] text-slate-300">${esc(metric.accent.toUpperCase())}</span>
+        <div class="relative aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-200/60">
+          <img src="${esc(proj.coverSrc)}" alt="${esc(proj.shortName)}" class="w-full h-full object-cover object-top" loading="lazy" />
+          <span class="absolute top-1.5 left-1.5 rounded-md ${badgeCls} backdrop-blur px-1.5 py-0.5 font-mono text-[9px] font-semibold">${esc(codeLabel)}</span>
+        </div>
+      `;
+    }
+
+    const isFlagship = proj.id === 'deepshield';
+    const bgCls = isFlagship
+      ? 'bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950'
+      : 'bg-slate-950';
+
+    return `
+      <div class="relative aspect-video rounded-xl overflow-hidden ${bgCls} p-2.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="rounded ${isActive ? 'bg-blue-600 text-white' : 'bg-white/10 text-slate-300'} px-1.5 py-0.5 font-mono text-[9px] font-semibold">${esc(codeLabel)}</span>
+          <span class="w-1.5 h-1.5 rounded-full ${isFlagship ? 'bg-blue-400' : 'bg-emerald-400'}"></span>
+        </div>
+        <div class="font-mono text-[9.5px] ${isFlagship ? 'text-blue-200' : 'text-emerald-300'} truncate">
+          ${esc(dockSnippets[proj.id] || proj.categoryTag)}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDock(centerActive = false) {
+    const dock = $('#module-dock');
+    if (!dock) return;
+
+    dock.innerHTML = PROJECTS.map((proj, index) => {
+      const isActive = index === activeIndex;
+      return `
+        <button type="button" role="tab" aria-selected="${isActive}" data-dock-idx="${index}"
+                class="dock-card ${isActive ? 'active' : 'bg-white/90 border-slate-200/90'} snap-start shrink-0 w-44 sm:w-48 rounded-2xl border p-2 text-left">
+          ${renderDockCardPreview(proj, isActive)}
+          <div class="mt-2 px-1">
+            <div class="text-[12.5px] font-bold text-ink truncate">${esc(proj.shortName)}</div>
+            <div class="font-mono text-[9.5px] text-slate-400 truncate mt-0.5">${esc(proj.stageTag || proj.categoryTag)}</div>
           </div>
-          <div class="mt-auto pt-6">
-            <div class="font-display text-3xl sm:text-4xl font-black tracking-[-0.04em] leading-none">${esc(metric.value)}</div>
-            <div class="mt-2 text-[13px] font-bold">${esc(metric.label)}</div>
-            <p class="mt-1 text-[11px] leading-5 text-slate-500">${esc(metric.sub)}</p>
-          </div>
-        </article>
+        </button>
       `;
     }).join('');
 
+    if (centerActive) {
+      const activeCard = dock.querySelector('[data-dock-idx="' + activeIndex + '"]');
+      if (activeCard) {
+        activeCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+  }
+
+  function bindDock() {
+    const dock = $('#module-dock');
+    if (!dock) return;
+
+    dock.addEventListener('click', (event) => {
+      const card = event.target.closest('[data-dock-idx]');
+      if (!card) return;
+      const next = Number(card.dataset.dockIdx);
+      if (Number.isNaN(next) || next === activeIndex) return;
+      selectModule(next, { updateHash: true, scrollToConsole: false, centerDock: true });
+    });
+
+    $('#dock-scroll-left')?.addEventListener('click', () => {
+      dock.scrollBy({ left: -420, behavior: 'smooth' });
+    });
+    $('#dock-scroll-right')?.addEventListener('click', () => {
+      dock.scrollBy({ left: 420, behavior: 'smooth' });
+    });
+  }
+
+  function selectModule(index, options = {}) {
+    if (!PROJECTS.length) return;
+    activeIndex = ((index % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
+
+    const proj = PROJECTS[activeIndex];
+    renderDock(Boolean(options.centerDock));
+    renderStage(proj, activeIndex);
+    renderStageNav(activeIndex);
+
+    if (options.updateHash && proj) {
+      try {
+        history.replaceState(null, '', `#${proj.id}`);
+      } catch (_) {
+        window.location.hash = proj.id;
+      }
+    }
+
+    if (options.scrollToConsole) {
+      const consoleSec = $('#console');
+      if (consoleSec) consoleSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  /* ================= CLEAN STAGE + COLLAPSIBLE README DRAWER ================= */
+  function renderStage(proj, index) {
+    const host = $('#console-stage');
+    if (!host || !proj) return;
+
+    const moduleNo = String(index + 1).padStart(2, '0');
+    const totalNo = String(PROJECTS.length).padStart(2, '0');
+    const badgeCode = proj.id === 'deepshield' ? 'MIDTERM FLAGSHIP' : proj.code;
+
+    host.innerHTML = `
+      <article class="stage-enter rounded-3xl border border-slate-200/90 bg-white shadow-soft overflow-hidden">
+        <!-- Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-3 border-b border-slate-200/80 bg-slate-50/70">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            </div>
+            <span class="font-mono text-[10.5px] tracking-[0.16em] text-slate-500 truncate">
+              PROJECT ${moduleNo} / ${totalNo} · ${esc(badgeCode)}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" data-stage-step="-1" class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:border-slate-300 text-slate-600 grid place-items-center transition" aria-label="上一個專案">
+              ${icon('chevron-left', 'w-4 h-4')}
+            </button>
+            <button type="button" data-stage-step="1" class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:border-slate-300 text-slate-600 grid place-items-center transition" aria-label="下一個專案">
+              ${icon('chevron-right', 'w-4 h-4')}
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Stage: Side-by-side at md (768px+) so projector & laptop never stack awkwardly -->
+        <div class="grid md:grid-cols-12 border-b border-slate-200/80">
+          <!-- Left: Crisp Presentation Points -->
+          <div class="md:col-span-5 p-6 sm:p-7 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-200/80">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-full bg-blue-50 border border-blue-100 text-blue-700 px-3 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em]">
+                  ${esc(badgeCode)}
+                </span>
+                <span class="inline-flex items-center rounded-full bg-slate-100 text-slate-600 px-2.5 py-0.5 font-mono text-[10px]">
+                  ${esc(proj.stageTag || proj.categoryTag)}
+                </span>
+              </div>
+
+              <h3 class="font-display mt-3.5 text-2xl sm:text-[1.75rem] font-black tracking-[-0.03em] leading-snug text-ink">
+                ${esc(proj.shortTitle || proj.shortName)}
+              </h3>
+              <p class="mt-1 font-mono text-[11px] text-slate-400 leading-5">${esc(proj.fullTitle)}</p>
+
+              <p class="mt-2.5 text-[14px] leading-6 text-slate-600">
+                ${esc(proj.oneLiner)}
+              </p>
+
+              <!-- 3 Punchy Stage Bullets -->
+              ${(proj.slideBullets && proj.slideBullets.length) ? `
+                <ul class="mt-4 space-y-2.5 border-t border-slate-100 pt-4">
+                  ${proj.slideBullets.map((b) => `
+                    <li class="flex items-start gap-2.5 text-[13.5px] leading-6 text-slate-800 font-medium">
+                      <span class="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 border border-blue-100 text-accent">
+                        ${icon('check', 'w-3 h-3')}
+                      </span>
+                      <span>${esc(b)}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              ` : ''}
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-100">
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                ${(proj.techTags || []).map((tag) => `
+                  <span class="rounded-md bg-slate-50 border border-slate-200/90 px-2 py-0.5 font-mono text-[10px] text-slate-600">${esc(tag)}</span>
+                `).join('')}
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                ${proj.liveUrl ? `
+                  <a href="${esc(proj.liveUrl)}" target="_blank" rel="noopener"
+                     class="inline-flex items-center gap-1.5 rounded-full bg-accent text-white px-3.5 py-2 text-xs font-semibold hover:bg-blue-700 transition shadow-sm">
+                    ${icon('external-link', 'w-3.5 h-3.5')} ${proj.id === 'hw8' ? 'PyPI 套件' : '線上展示'}
+                  </a>
+                ` : ''}
+                ${proj.githubDirUrl ? `
+                  <a href="${esc(proj.githubDirUrl)}" target="_blank" rel="noopener"
+                     class="inline-flex items-center gap-1.5 rounded-full bg-ink text-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-800 transition">
+                    ${icon('github', 'w-3.5 h-3.5')} 原始碼
+                  </a>
+                ` : ''}
+                ${proj.githubReadmeUrl ? `
+                  <a href="${esc(proj.githubReadmeUrl)}" target="_blank" rel="noopener"
+                     class="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 text-slate-700 px-3.5 py-2 text-xs font-semibold hover:border-slate-300 transition">
+                    ${icon('book-open', 'w-3.5 h-3.5')} README
+                  </a>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Big Visual / Interactive Focus -->
+          <div class="md:col-span-7 p-5 sm:p-7 bg-slate-50/55 flex flex-col justify-center">
+            <div id="stage-visual-host"></div>
+          </div>
+        </div>
+
+        <!-- Lower Technical Whitepaper (Always Expanded) -->
+        <div class="p-6 sm:p-7 space-y-6 bg-white">
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5">
+              <div class="kicker">BACKGROUND & GOAL</div>
+              <h4 class="mt-2 text-base font-bold text-ink flex items-center gap-2">
+                ${icon('file-text', 'w-4 h-4 text-accent')}
+                <span>專案背景與設計目標</span>
+              </h4>
+              <div class="mt-3 space-y-3 text-[13.5px] leading-7 text-slate-600">
+                ${(proj.overviewParagraphs || []).map((p) => `<p>${esc(p)}</p>`).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5">
+              <div class="kicker">ENGINEERING HIGHLIGHTS</div>
+              <h4 class="mt-2 text-base font-bold text-ink flex items-center gap-2">
+                ${icon('shield-check', 'w-4 h-4 text-accent')}
+                <span>工程亮點與防呆設計</span>
+              </h4>
+              <div class="mt-3 space-y-3">
+                ${(proj.highlights || []).map((hl) => `
+                  <div class="rounded-xl border border-slate-200/80 bg-white p-3.5">
+                    <div class="text-[13px] font-bold text-ink flex items-center gap-2">
+                      <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>
+                      <span>${esc(hl.title)}</span>
+                    </div>
+                    <p class="mt-1 text-[12.5px] leading-6 text-slate-600">${esc(hl.detail)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          ${renderArchitectureHtml(proj.architectureSection)}
+          ${renderQuickStartHtml(proj.quickStart)}
+        </div>
+      </article>
+    `;
+
+    $$('[data-stage-step]', host).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectModule(activeIndex + Number(btn.dataset.stageStep), { updateHash: true, scrollToConsole: false, centerDock: true });
+      });
+    });
+
+    $$('[data-copy-qs]', host).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.copyQs);
+        const block = proj.quickStart && proj.quickStart.blocks && proj.quickStart.blocks[idx];
+        if (block) copyText(block.code);
+      });
+    });
+
+    mountVisualPanel($('#stage-visual-host', host), proj);
     refreshIcons();
   }
 
-  /* ================= DEEPSHIELD ================= */
-  let dsMode = 0;
+  function renderTableHtml(columns, rows) {
+    return `
+      <div class="overflow-x-auto light-scroll rounded-xl border border-slate-200/90 bg-white">
+        <table class="w-full text-left border-collapse text-[12.5px]">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200/80">
+              ${(columns || []).map((col) => `
+                <th class="px-4 py-3 font-mono text-[10.5px] font-semibold tracking-wider text-slate-500 whitespace-nowrap">${esc(col)}</th>
+              `).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${(rows || []).map((row) => `
+              <tr class="hover:bg-slate-50/70 transition">
+                ${row.map((cell, ci) => `
+                  <td class="px-4 py-3 leading-6 ${ci === 0 ? 'font-mono text-[11.5px] font-semibold text-ink whitespace-nowrap' : 'text-slate-600'}">${esc(cell)}</td>
+                `).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
 
-  function renderDeepshield() {
-    const modeBox = $('#ds-modes');
-    if (!modeBox) return;
-
-    modeBox.innerHTML = S.deepshield.modes.map((mode, index) => `
-      <button type="button" role="tab" aria-selected="${index === dsMode}"
-              data-ds-mode="${index}"
-              class="ds-mode-btn rounded-lg px-4 py-2.5 text-[12px] font-semibold text-slate-600">
-        ${esc(mode.tab)}
-      </button>
-    `).join('');
-
-    modeBox.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-ds-mode]');
-      if (!button) return;
-      const next = Number(button.dataset.dsMode);
-      if (Number.isNaN(next) || next === dsMode) return;
-      dsMode = next;
-      $$('[data-ds-mode]', modeBox).forEach((item, index) => {
-        item.setAttribute('aria-selected', String(index === dsMode));
-      });
-      paintDsPanel();
-    });
-
-    const weights = $('#ds-weights');
-    if (weights) {
-      weights.innerHTML = S.deepshield.analyzers.map((analyzer) => `
-        <div>
-          <div class="flex items-end justify-between gap-3">
-            <div>
-              <div class="text-[13px] font-bold">${esc(analyzer.name)}</div>
-              <div class="font-mono text-[9px] tracking-[0.14em] text-slate-400 mt-0.5">${esc(analyzer.en)}</div>
+  function renderArchitectureHtml(arch) {
+    if (!arch) return '';
+    if (arch.kind === 'dual-tables') {
+      return `
+        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5">
+          <div class="kicker">ARCHITECTURE & SPECIFICATIONS</div>
+          <h4 class="mt-2 text-base font-bold text-ink">${esc(arch.title)}</h4>
+          <p class="mt-1 text-[13px] text-slate-600 leading-6">${esc(arch.description)}</p>
+          <div class="mt-4 grid xl:grid-cols-12 gap-5">
+            <div class="xl:col-span-7">
+              <div class="mb-2 text-[12px] font-bold text-slate-700">${esc(arch.primaryTitle)}</div>
+              ${renderTableHtml(arch.primaryColumns, arch.primaryRows)}
             </div>
-            <div class="font-display text-xl font-black text-slate-800">${analyzer.weight}<span class="text-xs text-slate-400 font-mono">%</span></div>
+            <div class="xl:col-span-5">
+              <div class="mb-2 text-[12px] font-bold text-slate-700">${esc(arch.secondaryTitle)}</div>
+              ${renderTableHtml(arch.secondaryColumns, arch.secondaryRows)}
+            </div>
           </div>
-          <div class="mt-2 h-2 rounded-full bg-slate-200/80 overflow-hidden">
-            <div class="weight-bar h-full rounded-full ${analyzer.color}" data-weight="${analyzer.weight}"></div>
-          </div>
-          <p class="mt-2 text-[11px] leading-5 text-slate-500">${esc(analyzer.detail)}</p>
         </div>
-      `).join('');
-    }
-
-    paintDsPanel();
-  }
-
-  function animateWeights() {
-    const bars = $$('#ds-weights [data-weight]');
-    bars.forEach((bar) => { bar.style.width = '0%'; });
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        bars.forEach((bar) => { bar.style.width = `${bar.dataset.weight}%`; });
-      });
-    });
-  }
-
-  function paintDsPanel() {
-    const mode = S.deepshield.modes[dsMode];
-    if (!mode) return;
-
-    const panel = $('#ds-mode-panel');
-    if (panel) {
-      panel.innerHTML = `
-        <div class="kicker">${esc(mode.kicker)}</div>
-        <h3 class="mt-2 text-2xl font-bold tracking-[-0.02em]">${esc(mode.title)}</h3>
-        <p class="mt-2 text-sm leading-7 text-slate-600">${esc(mode.description)}</p>
       `;
     }
-
-    const pipeline = $('#ds-pipeline');
-    if (pipeline) {
-      pipeline.innerHTML = mode.pipeline.map((step, index) => `
-        <div class="rounded-xl border border-slate-200/80 bg-slate-50/80 px-4 py-3">
-          <div class="flex items-center justify-between">
-            <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600">${icon(step.icon, 'w-3.5 h-3.5')}</span>
-            <span class="font-mono text-[9px] text-slate-300">0${index + 1}</span>
-          </div>
-          <div class="mt-2 text-[12px] font-bold">${esc(step.label)}</div>
-          <div class="mt-0.5 font-mono text-[9.5px] leading-4 text-slate-500">${esc(step.detail)}</div>
-        </div>
-      `).join('');
-    }
-
-    const code = $('#ds-code');
-    if (code) code.textContent = mode.code;
-
-    animateWeights();
-    refreshIcons();
+    return `
+      <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5">
+        <div class="kicker">ARCHITECTURE & SPECIFICATIONS</div>
+        <h4 class="mt-2 text-base font-bold text-ink">${esc(arch.title)}</h4>
+        <p class="mt-1 text-[13px] text-slate-600 leading-6">${esc(arch.description)}</p>
+        <div class="mt-4">${renderTableHtml(arch.columns, arch.rows)}</div>
+      </div>
+    `;
   }
 
-  /* ================= DIVISION TABS ================= */
-  const divisionTabs = [
-    { id: 'system', label: '系統架構與基建', en: 'SYSTEMS & INFRASTRUCTURE', icon: 'server-cog' },
-    { id: 'quality', label: '品質保證與形式驗證', en: 'QUALITY & VERIFICATION', icon: 'badge-check' },
-    { id: 'ai', label: 'AI、邊緣部署與前瞻實驗室', en: 'AI, EDGE & APPLIED LABS', icon: 'sparkles' }
-  ];
+  function renderQuickStartHtml(qs) {
+    if (!qs || !qs.blocks || !qs.blocks.length) return '';
+    const cols = qs.blocks.length > 1 ? 'lg:grid-cols-2' : 'grid-cols-1';
+    return `
+      <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <div class="kicker">QUICK START</div>
+            <h4 class="mt-1 text-base font-bold text-ink">快速啟動與測試指令</h4>
+          </div>
+          ${qs.note ? `<p class="text-[12px] text-slate-500 max-w-xl">${esc(qs.note)}</p>` : ''}
+        </div>
+        <div class="mt-4 grid ${cols} gap-4">
+          ${qs.blocks.map((block, i) => `
+            <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden flex flex-col">
+              <div class="flex items-center justify-between gap-3 px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+                <span class="font-mono text-[10.5px] text-slate-400 truncate">${esc(block.label)}</span>
+                <button type="button" data-copy-qs="${i}"
+                        class="inline-flex items-center gap-1.5 rounded-md bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 text-[10px] font-semibold transition shrink-0">
+                  ${icon('copy', 'w-3 h-3')} 複製
+                </button>
+              </div>
+              <pre class="code-block p-4 text-slate-200 overflow-x-auto code-scroll flex-1"><code>${esc(block.code)}</code></pre>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
 
-  function renderDivisionTabs() {
-    const host = $('#division-tabs');
-    if (!host) return;
+  function renderStageNav(index) {
+    const host = $('#stage-nav');
+    if (!host || !PROJECTS.length) return;
 
-    host.innerHTML = divisionTabs.map((tab, index) => `
-      <button type="button" role="tab" data-tab="${tab.id}" aria-selected="${index === 0}"
-              class="tab-btn flex-1 rounded-xl border border-transparent px-4 py-3.5 text-left">
-        <span class="flex items-center gap-2.5">
-          ${icon(tab.icon, 'w-4 h-4')}
-          <span>
-            <span class="block text-[13px] font-bold">${esc(tab.label)}</span>
-            <span class="block font-mono text-[9px] tracking-[0.14em] opacity-60 mt-0.5">${esc(tab.en)}</span>
-          </span>
+    const prevIdx = (index - 1 + PROJECTS.length) % PROJECTS.length;
+    const nextIdx = (index + 1) % PROJECTS.length;
+    const prevProj = PROJECTS[prevIdx];
+    const nextProj = PROJECTS[nextIdx];
+
+    host.innerHTML = `
+      <button type="button" data-nav-idx="${prevIdx}"
+              class="group rounded-2xl border border-slate-200/90 bg-white px-5 py-4 text-left hover:border-blue-300 hover:shadow-soft transition flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="font-mono text-[10px] tracking-[0.16em] text-slate-400">← PREVIOUS</div>
+          <div class="mt-0.5 text-[15px] font-bold text-ink group-hover:text-accent transition truncate">
+            ${esc(prevProj.id === 'deepshield' ? 'DeepShield' : prevProj.code)} · ${esc(prevProj.shortName)}
+          </div>
+        </div>
+        <span class="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 grid place-items-center text-slate-500 group-hover:text-accent group-hover:border-blue-200 transition shrink-0">
+          ${icon('arrow-left', 'w-4 h-4')}
         </span>
       </button>
-    `).join('');
 
-    host.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-tab]');
-      if (!button) return;
-      const target = button.dataset.tab;
-      $$('[data-tab]', host).forEach((item) => {
-        item.setAttribute('aria-selected', String(item === button));
-      });
-      $$('.tab-pane').forEach((pane) => {
-        pane.classList.toggle('hidden', pane.id !== `tab-${target}`);
-      });
-      refreshIcons();
-    });
-  }
-
-  /* ================= HW5 ARCHITECTURE ================= */
-  let hw5Active = 'nginx';
-
-  const hw5ById = (id) => S.hw5Nodes.find((node) => node.id === id);
-
-  function hw5NodeButton(node) {
-    return `
-      <button type="button" data-node="${node.id}"
-              class="arch-node ${node.id === hw5Active ? 'active' : ''} w-full rounded-2xl px-4 py-3.5">
-        <div class="flex items-center justify-between gap-3">
-          <span class="inline-flex items-center gap-2.5 min-w-0">
-            <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
-              ${icon(node.icon, 'w-4 h-4')}
-            </span>
-            <span class="min-w-0">
-              <span class="block text-[12.5px] font-bold truncate">${esc(node.name)}</span>
-              <span class="block font-mono text-[9px] text-slate-400 truncate">${esc(node.tech)}</span>
-            </span>
-          </span>
-          <span class="shrink-0 rounded-md bg-slate-100 px-2 py-1 font-mono text-[9.5px] font-semibold text-slate-600">${esc(node.port)}</span>
+      <button type="button" data-nav-idx="${nextIdx}"
+              class="group rounded-2xl border border-slate-200/90 bg-white px-5 py-4 text-right hover:border-blue-300 hover:shadow-soft transition flex items-center justify-between gap-4">
+        <span class="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 grid place-items-center text-slate-500 group-hover:text-accent group-hover:border-blue-200 transition shrink-0">
+          ${icon('arrow-right', 'w-4 h-4')}
+        </span>
+        <div class="min-w-0">
+          <div class="font-mono text-[10px] tracking-[0.16em] text-slate-400">NEXT →</div>
+          <div class="mt-0.5 text-[15px] font-bold text-ink group-hover:text-accent transition truncate">
+            ${esc(nextProj.id === 'deepshield' ? 'DeepShield' : nextProj.code)} · ${esc(nextProj.shortName)}
+          </div>
         </div>
       </button>
     `;
-  }
 
-  function renderHw5() {
-    const diagram = $('#hw5-diagram');
-    if (!diagram) return;
-
-    const connectSvg = (paths) => `
-      <svg viewBox="0 0 800 44" preserveAspectRatio="none" class="w-full h-full" aria-hidden="true">
-        ${paths.map((d) => `<path d="${d}" fill="none" class="arch-link" />`).join('')}
-      </svg>
-    `;
-
-    diagram.innerHTML = `
-      <div class="flex flex-col items-center">
-        <div class="w-full max-w-sm">${hw5NodeButton(hw5ById('browser'))}</div>
-        <div class="h-6 w-px bg-slate-300"></div>
-        <div class="w-full max-w-sm">${hw5NodeButton(hw5ById('nginx'))}</div>
-        <div class="w-full max-w-2xl h-10 my-1">
-          ${connectSvg(['M400 0 V18 H200 V44', 'M400 0 V18 H600 V44'])}
-        </div>
-        <div class="grid sm:grid-cols-2 gap-3 w-full max-w-2xl">
-          ${hw5NodeButton(hw5ById('fastapi'))}
-          ${hw5NodeButton(hw5ById('node'))}
-        </div>
-        <div class="w-full max-w-2xl h-10 my-1">
-          ${connectSvg(['M200 0 V18 H400 V44', 'M600 0 V18 H400 V44'])}
-        </div>
-        <div class="w-full max-w-sm">${hw5NodeButton(hw5ById('postgres'))}</div>
-        <div class="mt-4 flex items-center gap-3">
-          <span class="h-px w-10 bg-slate-300"></span>
-          <span class="font-mono text-[9px] tracking-[0.16em] text-slate-400">DATABASE GUI</span>
-          <span class="h-px w-10 bg-slate-300"></span>
-        </div>
-        <div class="w-full max-w-sm mt-3">${hw5NodeButton(hw5ById('adminer'))}</div>
-      </div>
-    `;
-
-    diagram.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-node]');
-      if (!button) return;
-      hw5Active = button.dataset.node;
-      $$('[data-node]', diagram).forEach((item) => {
-        item.classList.toggle('active', item.dataset.node === hw5Active);
+    $$('[data-nav-idx]', host).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectModule(Number(btn.dataset.navIdx), { updateHash: true, scrollToConsole: true, centerDock: true });
       });
-      paintHw5Detail();
     });
-
-    paintHw5Detail();
-  }
-
-  function paintHw5Detail() {
-    const host = $('#hw5-detail');
-    const node = hw5ById(hw5Active);
-    if (!host || !node) return;
-
-    host.innerHTML = `
-      <div class="grid lg:grid-cols-12 gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
-        <div class="lg:col-span-5">
-          <div class="flex items-center gap-2">
-            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 border border-blue-100">${icon(node.icon, 'w-4 h-4')}</span>
-            <span class="rounded-md bg-slate-900 px-2 py-1 font-mono text-[10px] text-white">${esc(node.port)}</span>
-          </div>
-          <h4 class="mt-3 text-lg font-bold">${esc(node.name)}</h4>
-          <div class="mt-0.5 font-mono text-[10px] text-slate-400">${esc(node.tech)}</div>
-          <div class="mt-3 inline-flex rounded-full bg-blue-50 border border-blue-100 px-3 py-1 text-[10px] font-semibold text-blue-700">${esc(node.role)}</div>
-          <p class="mt-3 text-[12.5px] leading-6 text-slate-600">${esc(node.detail)}</p>
-        </div>
-        <div class="lg:col-span-7">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-mono text-[10px] tracking-[0.16em] text-slate-400">CONFIG / FLOW</span>
-            <button data-copy-node class="text-slate-400 hover:text-ink transition" aria-label="複製節點設定">${icon('copy', 'w-3.5 h-3.5')}</button>
-          </div>
-          <pre class="code-block rounded-xl bg-slate-950 text-slate-200 p-4 overflow-auto code-scroll"><code>${esc(node.config)}</code></pre>
-        </div>
-      </div>
-    `;
-
-    const copyButton = $('[data-copy-node]', host);
-    if (copyButton) copyButton.addEventListener('click', () => copyText(node.config));
     refreshIcons();
   }
 
-  /* ================= TIMELINE ================= */
-  function renderTimeline() {
-    const host = $('#timeline');
+  /* ================= RIGHT-HAND VISUAL PANELS ================= */
+  function mountVisualPanel(host, proj) {
     if (!host) return;
-
-    host.innerHTML = S.timeline.map((item) => `
-      <article class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex flex-col">
-        <div class="flex items-center justify-between">
-          <span class="rounded-md bg-ink text-white px-2.5 py-1 font-mono text-[10px] font-semibold">${esc(item.badge)}</span>
-          <span class="font-mono text-[9px] tracking-[0.14em] text-slate-400">${esc(item.kicker)}</span>
-        </div>
-        <h4 class="mt-4 text-lg font-bold">${esc(item.title)}</h4>
-        <div class="mt-0.5 text-[12px] text-slate-500">${esc(item.subtitle)}</div>
-        <p class="mt-3 text-[12px] leading-6 text-slate-600 flex-1">${esc(item.description)}</p>
-        <ul class="mt-4 space-y-1.5">
-          ${item.points.map((point) => `
-            <li class="flex items-start gap-2 text-[11.5px] text-slate-600">
-              <span class="mt-1.5 w-1 h-1 rounded-full bg-accent shrink-0"></span>${esc(point)}
-            </li>
-          `).join('')}
-        </ul>
-        <button data-project="${item.id}" class="project-link mt-5 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-[11.5px] font-semibold hover:border-blue-200 hover:text-accent transition">
-          查看詳情 ${icon('arrow-up-right', 'w-3.5 h-3.5')}
-        </button>
-      </article>
-    `).join('');
-
-    refreshIcons();
+    switch (proj.visualType) {
+      case 'screenshots':
+        buildScreenshotCarousel(host, proj.screenshots || [], `${proj.code} / LIVE SCREENSHOTS`);
+        break;
+      case 'terminal':
+        buildTerminalPanel(host, proj.terminalDemo);
+        break;
+      case 'hw5-microservices':
+        buildHw5Panel(host, proj);
+        break;
+      case 'hw6-testpulse':
+        buildHw6Panel(host, proj);
+        break;
+      case 'hw7-3d-edge':
+        buildHw7Panel(host, proj);
+        break;
+      case 'hw8-pypi':
+        buildHw8Panel(host, proj);
+        break;
+      case 'hw9-agent-steps':
+        buildHw9Panel(host, proj);
+        break;
+      case 'hw10-lean4':
+        buildHw10Panel(host, proj);
+        break;
+      case 'deepshield-modes':
+        buildDeepShieldPanel(host, proj);
+        break;
+      default:
+        buildTerminalPanel(host, proj.terminalDemo);
+    }
   }
 
-  /* ================= CAROUSEL ================= */
-  function buildCarousel(host, shots, folder) {
-    if (!host) return;
-
-    const gallery = shots.map((shot) => ({
-      src: `../${folder}/${shot.file}`,
-      title: shot.title,
-      caption: shot.caption
+  /* ---------- 1. Screenshot Carousel ---------- */
+  function buildScreenshotCarousel(host, shots, headerLabel = 'SCREENSHOT VIEWER') {
+    if (!host || !shots.length) return;
+    const gallery = shots.map((s) => ({
+      src: s.src,
+      title: s.title,
+      caption: s.caption
     }));
-
-    let index = 0;
+    let idx = 0;
 
     host.innerHTML = `
-      <div class="rounded-2xl border border-slate-200 bg-slate-950 overflow-hidden">
-        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+      <div class="rounded-2xl border border-slate-200 bg-slate-900 overflow-hidden shadow-sm">
+        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 border-b border-slate-800">
           <div class="flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
           </div>
-          <span class="font-mono text-[9px] tracking-[0.18em] text-slate-400" data-carousel-label>SCREENSHOT VIEWER</span>
-          <span class="font-mono text-[9px] text-slate-500" data-carousel-count></span>
+          <span class="font-mono text-[9.5px] tracking-[0.16em] text-slate-400 truncate">${esc(headerLabel)}</span>
+          <span class="font-mono text-[9.5px] text-slate-400" data-car-count></span>
         </div>
 
-        <div class="relative aspect-video bg-slate-950 group">
-          <img data-carousel-img src="" alt="" class="w-full h-full object-contain" loading="eager" />
-          <div data-carousel-fallback class="fallback-img hidden">
+        <div class="relative aspect-video bg-slate-900/95 group cursor-zoom-in flex items-center justify-center p-2">
+          <img data-car-img alt="" class="max-w-full max-h-full object-contain rounded-lg shadow-lg" loading="eager" />
+          <div data-car-fallback class="fallback-img hidden rounded-lg">
             ${icon('image-off', 'w-7 h-7')}
-            <span class="text-xs">截圖載入失敗</span>
-            <span class="font-mono text-[10px] text-slate-600">${esc(folder)}</span>
+            <span class="text-xs font-semibold text-slate-300">找不到截圖檔案</span>
+            <span class="font-mono text-[10px] text-slate-500 px-4 text-center" data-car-badpath></span>
           </div>
 
-          <button data-carousel-prev class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 text-white grid place-items-center transition opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label="上一張">${icon('chevron-left', 'w-5 h-5')}</button>
-          <button data-carousel-next class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 text-white grid place-items-center transition opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label="下一張">${icon('chevron-right', 'w-5 h-5')}</button>
+          ${gallery.length > 1 ? `
+            <button type="button" data-car-prev class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 text-white grid place-items-center transition opacity-90 group-hover:opacity-100" aria-label="上一張">${icon('chevron-left', 'w-5 h-5')}</button>
+            <button type="button" data-car-next class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 text-white grid place-items-center transition opacity-90 group-hover:opacity-100" aria-label="下一張">${icon('chevron-right', 'w-5 h-5')}</button>
+          ` : ''}
 
-          <button data-carousel-zoom class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/50 hover:bg-black/70 text-white px-3 py-1.5 text-[10px] font-semibold transition">
+          <button type="button" data-car-zoom class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/90 text-white px-3 py-1.5 text-[10.5px] font-semibold transition">
             ${icon('maximize-2', 'w-3.5 h-3.5')} 點擊放大
           </button>
         </div>
@@ -455,298 +601,743 @@
 
       <div class="mt-3 flex items-start justify-between gap-4">
         <div class="min-w-0">
-          <div class="text-[13px] font-bold" data-carousel-title></div>
-          <p class="mt-0.5 text-[11.5px] leading-5 text-slate-500" data-carousel-caption></p>
+          <div class="text-[13.5px] font-bold text-ink" data-car-title></div>
+          <p class="mt-0.5 text-[12px] leading-5 text-slate-500" data-car-caption></p>
         </div>
-        <span class="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1 font-mono text-[9px] text-slate-400">
-          ${icon('mouse-pointer-2', 'w-3 h-3')} CLICK
-        </span>
       </div>
 
-      <div data-carousel-thumbs class="mt-3 grid grid-cols-5 gap-2"></div>
+      ${gallery.length > 1 ? `
+        <div data-car-thumbs class="mt-2.5 flex gap-2 overflow-x-auto pb-1 light-scroll"></div>
+      ` : ''}
     `;
 
-    const img = $('[data-carousel-img]', host);
-    const fallback = $('[data-carousel-fallback]', host);
-    const title = $('[data-carousel-title]', host);
-    const caption = $('[data-carousel-caption]', host);
-    const label = $('[data-carousel-label]', host);
-    const count = $('[data-carousel-count]', host);
-    const thumbs = $('[data-carousel-thumbs]', host);
+    const img = $('[data-car-img]', host);
+    const fallback = $('[data-car-fallback]', host);
+    const badPath = $('[data-car-badpath]', host);
+    const title = $('[data-car-title]', host);
+    const caption = $('[data-car-caption]', host);
+    const count = $('[data-car-count]', host);
+    const thumbs = $('[data-car-thumbs]', host);
 
-    if (shots.length < 5) {
-      thumbs.className = 'mt-3 grid gap-2';
-      thumbs.style.gridTemplateColumns = `repeat(${shots.length}, minmax(0, 1fr))`;
-    }
+    if (thumbs) {
+      thumbs.innerHTML = gallery.map((shot, i) => `
+        <button type="button" data-thumb="${i}"
+                class="thumb shrink-0 w-20 sm:w-24 rounded-lg overflow-hidden border-2 border-transparent bg-slate-200"
+                aria-label="${esc(shot.title)}">
+          <img src="${esc(shot.src)}" alt="${esc(shot.title)}" class="w-full aspect-video object-cover" loading="lazy" />
+        </button>
+      `).join('');
 
-    thumbs.innerHTML = gallery.map((shot, i) => `
-      <button type="button" data-thumb="${i}" class="thumb rounded-lg overflow-hidden border-2 border-transparent bg-slate-100" aria-label="${esc(shot.title)}">
-        <img src="${esc(shot.src)}" alt="${esc(shot.title)}" class="w-full aspect-video object-cover" loading="lazy" />
-      </button>
-    `).join('');
-
-    function paint() {
-      const shot = gallery[index];
-      img.src = shot.src;
-      img.alt = shot.title;
-      title.textContent = shot.title;
-      caption.textContent = shot.caption;
-      label.textContent = folder === 'HW3/screenshots' ? 'NBA TRACKER / LIVE UI' : 'KINMEN 3D / LIVE UI';
-      count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(gallery.length).padStart(2, '0')}`;
-      $$('[data-thumb]', thumbs).forEach((button) => {
-        button.classList.toggle('active', Number(button.dataset.thumb) === index);
+      thumbs.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-thumb]');
+        if (!btn) return;
+        idx = Number(btn.dataset.thumb);
+        paint();
       });
     }
 
-    function move(delta) {
-      index = (index + delta + gallery.length) % gallery.length;
-      paint();
-    }
-
-    img.addEventListener('error', () => {
-      img.classList.add('hidden');
-      fallback.classList.remove('hidden');
-    });
     img.addEventListener('load', () => {
       img.classList.remove('hidden');
       fallback.classList.add('hidden');
     });
 
-    $('[data-carousel-prev]', host).addEventListener('click', () => move(-1));
-    $('[data-carousel-next]', host).addEventListener('click', () => move(1));
-    $('[data-carousel-zoom]', host).addEventListener('click', () => openLightbox(gallery, index));
-    img.addEventListener('click', () => openLightbox(gallery, index));
-    thumbs.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-thumb]');
-      if (!button) return;
-      index = Number(button.dataset.thumb);
+    img.addEventListener('error', () => {
+      img.classList.add('hidden');
+      fallback.classList.remove('hidden');
+      if (badPath) badPath.textContent = gallery[idx] ? gallery[idx].src : '';
+    });
+
+    function paint() {
+      const shot = gallery[idx];
+      img.classList.remove('hidden');
+      fallback.classList.add('hidden');
+      img.src = shot.src;
+      img.alt = shot.title;
+      title.textContent = shot.title;
+      caption.textContent = shot.caption;
+      count.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(gallery.length).padStart(2, '0')}`;
+      if (thumbs) {
+        $$('[data-thumb]', thumbs).forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.thumb) === idx);
+        });
+      }
+    }
+
+    $('[data-car-prev]', host)?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      idx = (idx - 1 + gallery.length) % gallery.length;
       paint();
+    });
+    $('[data-car-next]', host)?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      idx = (idx + 1) % gallery.length;
+      paint();
+    });
+    $('[data-car-zoom]', host)?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openLightbox(gallery, idx);
+    });
+    img.addEventListener('click', () => openLightbox(gallery, idx));
+
+    paint();
+    refreshIcons();
+  }
+
+  /* ---------- 2. Terminal Panel ---------- */
+  function buildTerminalPanel(host, demo) {
+    if (!host || !demo) return;
+    const tabs = demo.tabs || [];
+    let tabIdx = 0;
+
+    host.innerHTML = `
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden shadow-soft">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-900 border-b border-slate-800">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="ml-1.5 font-mono text-[10px] text-slate-400 truncate">${esc(demo.filename || 'terminal')}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            ${demo.badge ? `<span class="rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2.5 py-0.5 font-mono text-[9.5px] text-emerald-300">${esc(demo.badge)}</span>` : ''}
+            <button type="button" data-term-copy class="inline-flex items-center gap-1 rounded-md bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 text-[10px] font-semibold transition">
+              ${icon('copy', 'w-3 h-3')} 複製
+            </button>
+          </div>
+        </div>
+
+        ${tabs.length > 1 ? `
+          <div class="flex flex-wrap gap-1.5 px-4 pt-3 bg-slate-950 border-b border-slate-800/80 pb-3" data-term-tabs>
+            ${tabs.map((t, i) => `
+              <button type="button" data-term-tab="${i}"
+                      class="rounded-lg px-3 py-1.5 font-mono text-[10.5px] transition ${i === 0 ? 'bg-blue-600 text-white font-semibold' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'}">
+                ${esc(t.label)}
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <pre class="code-block p-5 text-slate-200 max-h-[340px] overflow-auto code-scroll"><code data-term-code></code></pre>
+      </div>
+      ${demo.note ? `<p class="mt-2.5 text-[11.5px] leading-5 text-slate-500">${esc(demo.note)}</p>` : ''}
+    `;
+
+    const codeEl = $('[data-term-code]', host);
+    const paint = () => {
+      const current = tabs[tabIdx];
+      if (codeEl && current) codeEl.textContent = current.code;
+      $$('[data-term-tab]', host).forEach((btn, i) => {
+        btn.className = i === tabIdx
+          ? 'rounded-lg px-3 py-1.5 font-mono text-[10.5px] transition bg-blue-600 text-white font-semibold'
+          : 'rounded-lg px-3 py-1.5 font-mono text-[10.5px] transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800';
+      });
+    };
+
+    host.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-term-tab]');
+      if (btn) {
+        tabIdx = Number(btn.dataset.termTab);
+        paint();
+      }
+    });
+    $('[data-term-copy]', host)?.addEventListener('click', () => {
+      if (tabs[tabIdx]) copyText(tabs[tabIdx].code);
+    });
+
+    paint();
+    refreshIcons();
+  }
+
+  /* ---------- 3. HW5 Microservices ---------- */
+  function buildHw5Panel(host, proj) {
+    const cfg = proj.interactiveConfig;
+    const nodes = (cfg && cfg.nodes) || [];
+    let view = 'arch';
+    let selectedId = nodes[0] ? nodes[0].id : 'nginx';
+
+    host.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200/90 shadow-sm" role="tablist">
+          <button type="button" data-hw5-view="arch" aria-selected="true" class="sub-tab-btn rounded-lg px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-600">五容器互動架構圖</button>
+          <button type="button" data-hw5-view="shots" aria-selected="false" class="sub-tab-btn rounded-lg px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-600">實機截圖（${(proj.screenshots || []).length} 張）</button>
+        </div>
+        <span class="font-mono text-[10px] text-slate-400">${esc(cfg.networkName || 'app-network')}</span>
+      </div>
+      <div data-hw5-body></div>
+    `;
+
+    const body = $('[data-hw5-body]', host);
+    const byId = (id) => nodes.find((n) => n.id === id);
+
+    const nodeCard = (n) => {
+      if (!n) return '';
+      const active = n.id === selectedId;
+      return `
+        <button type="button" data-hw5-node="${esc(n.id)}"
+                class="arch-node ${active ? 'active' : ''} w-full rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${esc(n.color)}"></span>
+              <span class="font-mono text-[11.5px] font-bold text-ink truncate">${esc(n.name)}</span>
+            </span>
+            <span class="font-mono text-[9.5px] rounded bg-slate-100 px-1.5 py-0.5 text-slate-600 shrink-0">${esc(n.port.split('（')[0])}</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-500 truncate">${esc(n.role)}</div>
+        </button>
+      `;
+    };
+
+    function paintArch() {
+      const activeNode = byId(selectedId) || nodes[0];
+      body.innerHTML = `
+        <div class="rounded-2xl border border-slate-200/90 bg-white p-4">
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-full max-w-xs">${nodeCard(byId('nginx'))}</div>
+            <div class="flex items-center gap-3 text-[10px] font-mono text-slate-400">
+              <span>↙ /api/*</span>
+              <span class="h-3.5 w-px bg-slate-200"></span>
+              <span>/api/python/* ↘</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-2.5 w-full">
+              ${nodeCard(byId('node'))}
+              ${nodeCard(byId('python'))}
+            </div>
+            <div class="h-2.5 w-px bg-slate-300"></div>
+            <div class="grid sm:grid-cols-2 gap-2.5 w-full">
+              ${nodeCard(byId('postgres'))}
+              ${nodeCard(byId('adminer'))}
+            </div>
+          </div>
+
+          ${activeNode ? `
+            <div class="mt-3.5 rounded-xl bg-slate-950 text-slate-200 p-4 border border-slate-800">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${esc(activeNode.color)}"></span>
+                  <span class="font-mono text-[12px] font-bold text-white">${esc(activeNode.name)}</span>
+                  <span class="font-mono text-[10px] text-slate-400">(${esc(activeNode.image)})</span>
+                </div>
+                <span class="rounded-md bg-white/10 px-2 py-0.5 font-mono text-[10px] text-blue-300">${esc(activeNode.port)}</span>
+              </div>
+              <p class="mt-1.5 text-[12px] leading-6 text-slate-300">${esc(activeNode.description)}</p>
+              <div class="mt-2 space-y-1 font-mono text-[10.5px] text-emerald-300">
+                ${(activeNode.routes || []).map((r) => `<div>› ${esc(r)}</div>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      $$('[data-hw5-node]', body).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedId = btn.dataset.hw5Node;
+          paintArch();
+        });
+      });
+      refreshIcons();
+    }
+
+    function paint() {
+      $$('[data-hw5-view]', host).forEach((b) => {
+        b.setAttribute('aria-selected', String(b.dataset.hw5View === view));
+      });
+      if (view === 'arch') paintArch();
+      else buildScreenshotCarousel(body, proj.screenshots || [], 'HW5 / DOCKER MICROSERVICES');
+    }
+
+    $$('[data-hw5-view]', host).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        view = btn.dataset.hw5View;
+        paint();
+      });
     });
 
     paint();
   }
 
-  function renderHw3() {
-    buildCarousel($('#hw3-carousel'), S.hw3.screenshots, 'HW3/screenshots');
-
-    const highlights = $('#hw3-highlights');
-    if (highlights) {
-      highlights.innerHTML = S.hw3.highlights.map((item) => `
-        <div class="flex items-start gap-3">
-          <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600">${icon(item.icon, 'w-3.5 h-3.5')}</span>
-          <div>
-            <div class="text-[12.5px] font-bold">${esc(item.title)}</div>
-            <div class="mt-0.5 text-[11px] leading-5 text-slate-500">${esc(item.text)}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-    refreshIcons();
-  }
-
-  /* ================= HW6 ================= */
-  function renderHw6() {
-    const host = $('#hw6-grid');
-    if (!host) return;
-
-    host.innerHTML = S.hw6.map((module) => `
-      <article class="rounded-2xl border border-slate-200/90 bg-white p-4 hover:border-blue-200 hover:shadow-sm transition">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-[10px] font-semibold text-slate-300">${esc(module.no)}</span>
-          <span class="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[8.5px] tracking-wider text-slate-500">${esc(module.tag)}</span>
-        </div>
-        <div class="mt-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 border border-blue-100 text-blue-600">${icon(module.icon, 'w-4 h-4')}</div>
-        <h4 class="mt-2.5 text-[13px] font-bold">${esc(module.title)}</h4>
-        <p class="mt-1 text-[11px] leading-5 text-slate-500">${esc(module.text)}</p>
-      </article>
-    `).join('');
-
-    refreshIcons();
-  }
-
-  /* ================= HW10 ================= */
-  function renderHw10() {
-    const host = $('#hw10-card');
-    if (!host) return;
+  /* ---------- 4. HW6 TestPulse Omni ---------- */
+  function buildHw6Panel(host, proj) {
+    const cfg = proj.interactiveConfig;
+    const modules = (cfg && cfg.modules) || [];
+    const sandboxSpecs = (cfg && cfg.sandboxSpecs) || [];
+    let view = 'modules';
+    let modIdx = 0;
 
     host.innerHTML = `
-      <div class="rounded-2xl bg-slate-950 text-slate-200 p-5 shadow-soft overflow-hidden">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-[10px] tracking-[0.16em] text-slate-400">LEAN 4 / THEOREM PROVER</span>
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 font-mono text-[9px] text-emerald-400">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>0 ERROR
-          </span>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200/90 shadow-sm" role="tablist">
+          <button type="button" data-hw6-view="modules" aria-selected="true" class="sub-tab-btn rounded-lg px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-600">六大測試模組</button>
+          <button type="button" data-hw6-view="sandbox" aria-selected="false" class="sub-tab-btn rounded-lg px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-600">Docker 隔離沙箱</button>
         </div>
-        <p class="mt-3 text-[12px] leading-6 text-slate-400">${esc(S.hw10.description)}</p>
-        <pre class="code-block mt-4 max-h-[300px] overflow-auto code-scroll rounded-xl bg-black/30 p-4 text-slate-300"><code data-hw10-code></code></pre>
-        <div class="mt-4 flex flex-wrap gap-2">
-          ${S.hw10.stats.map((stat) => `<span class="rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 font-mono text-[9.5px] text-emerald-400">${esc(stat)}</span>`).join('')}
-        </div>
+        <span class="font-mono text-[10px] text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-full px-2.5 py-1">6-IN-1 ENGINE</span>
       </div>
+      <div data-hw6-body></div>
     `;
 
-    const code = $('[data-hw10-code]', host);
-    if (code) code.textContent = S.hw10.code;
-    refreshIcons();
+    const body = $('[data-hw6-body]', host);
+
+    function paintModules() {
+      const m = modules[modIdx];
+      body.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          ${modules.map((item, i) => `
+            <button type="button" data-hw6-mod="${i}"
+                    class="step-btn ${i === modIdx ? 'active' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'} rounded-xl border px-3 py-2 text-left">
+              <div class="font-mono text-[9.5px] opacity-70">MODULE ${esc(item.num)}</div>
+              <div class="mt-0.5 text-[11.5px] font-bold truncate">${esc(item.name.split('（')[0])}</div>
+            </button>
+          `).join('')}
+        </div>
+
+        ${m ? `
+          <div class="mt-3.5 rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-base font-bold text-ink">${esc(m.num)} · ${esc(m.name)}</h4>
+              <span class="rounded-md bg-blue-50 border border-blue-100 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-blue-700">${esc(m.engine)}</span>
+            </div>
+            <p class="mt-2 text-[12.5px] leading-6 text-slate-600">${esc(m.summary)}</p>
+
+            <div class="mt-3 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+              <div class="flex items-center justify-between px-3.5 py-2 bg-slate-900 border-b border-slate-800">
+                <span class="font-mono text-[9.5px] text-slate-400">${esc(m.endpoint)}</span>
+                <button type="button" data-copy-hw6 class="text-slate-400 hover:text-white transition" aria-label="複製範例 JSON">${icon('copy', 'w-3.5 h-3.5')}</button>
+              </div>
+              <pre class="code-block p-3.5 text-slate-200 overflow-x-auto code-scroll max-h-[160px]"><code>${esc(m.sampleJson)}</code></pre>
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      $$('[data-hw6-mod]', body).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          modIdx = Number(btn.dataset.hw6Mod);
+          paintModules();
+        });
+      });
+      $('[data-copy-hw6]', body)?.addEventListener('click', () => {
+        if (m) copyText(m.sampleJson);
+      });
+      refreshIcons();
+    }
+
+    function paintSandbox() {
+      body.innerHTML = `
+        <div class="rounded-2xl bg-slate-950 text-slate-200 p-5 border border-slate-800 shadow-soft">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] tracking-[0.18em] text-slate-400">DOCKER SANDBOX ISOLATION</span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2.5 py-0.5 font-mono text-[9.5px] text-emerald-300">HARDENED</span>
+          </div>
+          <div class="mt-3.5 grid sm:grid-cols-2 gap-2.5">
+            ${sandboxSpecs.map((spec) => `
+              <div class="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+                <div class="font-mono text-[9.5px] text-blue-300 tracking-wider">${esc(spec.label)}</div>
+                <div class="mt-1 font-mono text-[11px] text-white leading-5">${esc(spec.value)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function paint() {
+      $$('[data-hw6-view]', host).forEach((b) => {
+        b.setAttribute('aria-selected', String(b.dataset.hw6View === view));
+      });
+      if (view === 'modules') paintModules();
+      else paintSandbox();
+    }
+
+    $$('[data-hw6-view]', host).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        view = btn.dataset.hw6View;
+        paint();
+      });
+    });
+
+    paint();
   }
 
-  /* ================= HW7 ================= */
-  function renderHw7() {
-    buildCarousel($('#hw7-static'), S.hw7.screenshots, 'HW7/screenshots');
+  /* ---------- 5. HW7 3D Dark Sky Map + Cloudflare Workers ---------- */
+  function buildHw7Panel(host, proj) {
+    const cfg = proj.interactiveConfig || {};
+    let view = 'shots';
 
-    const liveButton = $('#hw7-live-btn');
-    const staticButton = $('#hw7-static-btn');
-    const staticPane = $('#hw7-static');
-    const liveWrap = $('#hw7-live-wrap');
-    const iframeHost = $('#hw7-iframe-host');
+    host.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <div class="inline-flex flex-wrap p-1 rounded-xl bg-white border border-slate-200/90 shadow-sm" role="tablist">
+          <button type="button" data-hw7-view="shots" aria-selected="true" class="sub-tab-btn rounded-lg px-3 py-1.5 text-[11.5px] font-semibold text-slate-600">3D 實機截圖</button>
+          <button type="button" data-hw7-view="live" aria-selected="false" class="sub-tab-btn rounded-lg px-3 py-1.5 text-[11.5px] font-semibold text-slate-600">▶ 啟動 3D 場景</button>
+          <button type="button" data-hw7-view="edge" aria-selected="false" class="sub-tab-btn rounded-lg px-3 py-1.5 text-[11.5px] font-semibold text-slate-600">Cloudflare Edge</button>
+        </div>
+        <a href="${esc(cfg.liveUrl || proj.liveUrl || '#')}" target="_blank" rel="noopener"
+           class="font-mono text-[10px] text-accent hover:text-blue-700 font-semibold">workers.dev ↗</a>
+      </div>
+      <div data-hw7-body></div>
+    `;
 
-    if (!liveButton || !staticButton || !staticPane || !liveWrap || !iframeHost) return;
+    const body = $('[data-hw7-body]', host);
 
-    liveButton.addEventListener('click', () => {
-      staticPane.classList.add('hidden');
-      liveWrap.classList.remove('hidden');
-      liveButton.classList.add('hidden');
-      staticButton.classList.remove('hidden');
+    function paint() {
+      $$('[data-hw7-view]', host).forEach((b) => {
+        b.setAttribute('aria-selected', String(b.dataset.hw7View === view));
+      });
 
-      if (!iframeHost.querySelector('iframe')) {
-        const loading = $('#hw7-iframe-loading');
-        const frame = document.createElement('iframe');
-        frame.src = S.hw7.localFrame;
-        frame.title = '金門 3D 暗空互動地圖';
-        frame.className = 'absolute inset-0 w-full h-full border-0';
-        frame.loading = 'eager';
-        frame.allow = 'fullscreen; autoplay';
-        frame.addEventListener('load', () => {
-          if (loading) loading.classList.add('hidden');
-        });
-        iframeHost.appendChild(frame);
+      if (view === 'shots') {
+        buildScreenshotCarousel(body, proj.screenshots || [], 'HW7 / KINMEN 3D DARK SKY');
+      } else if (view === 'live') {
+        body.innerHTML = `
+          <div class="rounded-2xl border border-slate-200 bg-slate-950 overflow-hidden shadow-sm">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+              <span class="font-mono text-[10px] text-slate-400 tracking-wider">LIVE INTERACTIVE · THREE.JS WEBGL</span>
+              <a href="${esc(cfg.liveUrl)}" target="_blank" rel="noopener" class="font-mono text-[10px] text-blue-300 hover:text-blue-200">新分頁全螢幕開啟 ↗</a>
+            </div>
+            <div class="relative aspect-video bg-slate-950">
+              <iframe src="${esc(cfg.iframeSrc || '../HW7/index.html')}" title="金門 3D 暗空與光影足跡地圖"
+                      class="w-full h-full border-0" allow="fullscreen"></iframe>
+            </div>
+          </div>
+          <p class="mt-2 text-[11.5px] text-slate-500">提示：可直接滑鼠拖曳旋轉五鄉鎮地形與點擊光點；切回「3D 實機截圖」將自動卸載 WebGL。</p>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="rounded-2xl bg-slate-950 text-slate-200 p-5 border border-slate-800 shadow-soft">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] tracking-[0.18em] text-slate-400">CLOUDFLARE WORKERS STATIC ASSETS</span>
+              <span class="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>ONLINE</span>
+            </div>
+
+            <div class="mt-3.5 grid sm:grid-cols-3 gap-2.5">
+              ${(cfg.edgeFlow || []).map((f) => `
+                <div class="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+                  <div class="font-mono text-[9.5px] text-blue-300">STEP ${esc(f.step)}</div>
+                  <div class="mt-1 text-[12px] font-bold text-white">${esc(f.title)}</div>
+                  <div class="mt-1 text-[11px] leading-5 text-slate-400">${esc(f.desc)}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="mt-3.5 rounded-xl bg-black/50 border border-white/10 overflow-hidden">
+              <div class="flex items-center justify-between px-3.5 py-2 border-b border-white/10">
+                <span class="font-mono text-[10px] text-slate-400">wrangler.toml</span>
+                <button type="button" data-copy-wrangler class="text-slate-400 hover:text-white transition" aria-label="複製 wrangler.toml">${icon('copy', 'w-3.5 h-3.5')}</button>
+              </div>
+              <pre class="code-block p-3.5 text-blue-200 overflow-x-auto code-scroll"><code>${esc(cfg.wranglerToml || '')}</code></pre>
+            </div>
+          </div>
+        `;
+        $('[data-copy-wrangler]', body)?.addEventListener('click', () => copyText(cfg.wranglerToml || 'wrangler deploy'));
       }
       refreshIcons();
+    }
+
+    $$('[data-hw7-view]', host).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        view = btn.dataset.hw7View;
+        paint();
+      });
     });
 
-    staticButton.addEventListener('click', () => {
-      const frame = iframeHost.querySelector('iframe');
-      if (frame) frame.remove();
-      liveWrap.classList.add('hidden');
-      staticPane.classList.remove('hidden');
-      liveButton.classList.remove('hidden');
-      staticButton.classList.add('hidden');
-      refreshIcons();
-    });
-
-    const copyWrangler = $('#copy-wrangler');
-    if (copyWrangler) copyWrangler.addEventListener('click', () => copyText('wrangler deploy'));
+    paint();
   }
 
-  /* ================= HW9 ================= */
-  let hw9Step = 0;
-
-  function renderHw9() {
-    const stepper = $('#hw9-stepper');
-    if (!stepper) return;
-
-    stepper.innerHTML = S.hw9.steps.map((step, index) => `
-      <button type="button" data-step="${index}"
-              class="step-btn inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600">
-        <span class="font-mono text-[9px] opacity-60">0${step.n}</span>${esc(step.title)}
-      </button>
-    `).join('');
-
-    stepper.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-step]');
-      if (!button) return;
-      hw9Step = Number(button.dataset.step);
-      paintHw9();
-    });
-
-    paintHw9();
-  }
-
-  function paintHw9() {
-    const detail = $('#hw9-detail');
-    const steps = $$('#hw9-stepper [data-step]');
-    const step = S.hw9.steps[hw9Step];
-    if (!detail || !step) return;
-
-    steps.forEach((button) => {
-      button.classList.toggle('active', Number(button.dataset.step) === hw9Step);
-    });
-
-    detail.innerHTML = `
-      <div class="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-5">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <div class="font-mono text-[9.5px] tracking-[0.16em] text-slate-400">STEP 0${step.n} / ${esc(step.en)}</div>
-            <h4 class="mt-1.5 text-lg font-bold">${esc(step.title)}</h4>
+  /* ---------- 6. HW8 pyvision-bot ---------- */
+  function buildHw8Panel(host, proj) {
+    const demo = proj.terminalDemo || {};
+    host.innerHTML = `
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 mb-3.5 shadow-sm">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="rounded-md bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 font-mono text-[10px] text-emerald-300 shrink-0">PyPI v${esc(demo.version || '0.1.0')}</span>
+            <code class="font-mono text-[13px] text-white truncate"><span class="text-slate-500">$</span> ${esc(demo.pipInstallCmd || 'pip install pyvision-bot')}</code>
           </div>
-          <span class="font-display text-3xl font-black text-slate-200">0${step.n}</span>
-        </div>
-        <p class="mt-2 text-[12.5px] leading-6 text-slate-600">${esc(step.summary)}</p>
-        <ul class="mt-3 grid sm:grid-cols-3 gap-2">
-          ${step.bullets.map((bullet) => `
-            <li class="flex items-start gap-2 rounded-lg bg-white border border-slate-200/80 px-3 py-2 text-[10.5px] leading-5 text-slate-600">
-              <span class="mt-1.5 w-1 h-1 rounded-full bg-accent shrink-0"></span>${esc(bullet)}
-            </li>
-          `).join('')}
-        </ul>
-        <div class="mt-3 flex items-center justify-between gap-3 rounded-lg bg-slate-950 px-3.5 py-2.5">
-          <code class="font-mono text-[10.5px] text-blue-300 truncate">$ ${esc(step.command)}</code>
-          <button data-copy-step class="text-slate-400 hover:text-white transition shrink-0" aria-label="複製指令">${icon('copy', 'w-3.5 h-3.5')}</button>
+          <button type="button" data-copy-pip class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-[11px] font-semibold transition shrink-0">
+            ${icon('copy', 'w-3.5 h-3.5')} 複製指令
+          </button>
         </div>
       </div>
+      <div data-hw8-term></div>
     `;
 
-    const copyButton = $('[data-copy-step]', detail);
-    if (copyButton) copyButton.addEventListener('click', () => copyText(step.command));
-    refreshIcons();
+    $('[data-copy-pip]', host)?.addEventListener('click', () => copyText(demo.pipInstallCmd || 'pip install pyvision-bot'));
+    buildTerminalPanel($('[data-hw8-term]', host), demo);
   }
 
-  /* ================= HW8 ================= */
-  function renderHw8() {
-    const host = $('#hw8-terminal');
-    if (!host) return;
+  /* ---------- 7. HW9 llm-to-agent ---------- */
+  function buildHw9Panel(host, proj) {
+    const cfg = proj.interactiveConfig || {};
+    const steps = cfg.steps || [];
+    const chapters = cfg.chapters || [];
+    let view = 'steps';
+    let stepIdx = 0;
 
     host.innerHTML = `
-      <div class="rounded-2xl bg-slate-950 overflow-hidden border border-slate-800 shadow-soft">
-        <div class="flex items-center gap-2 px-4 py-2.5 bg-slate-900 border-b border-slate-800">
-          <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          <span class="ml-2 font-mono text-[9.5px] text-slate-500">bash — pyvision-bot</span>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200/90 shadow-sm" role="tablist">
+          <button type="button" data-hw9-view="steps" aria-selected="true" class="sub-tab-btn rounded-lg px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-600">五階段演進步驟</button>
+          <button type="button" data-hw9-view="chapters" aria-selected="false" class="sub-tab-btn rounded-lg px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-600">8 章教材對照</button>
         </div>
-        <div class="p-4">
-          <div class="flex items-center justify-between gap-3">
-            <code class="font-mono text-[12px] text-emerald-300 truncate"><span class="text-slate-500">$</span> ${esc(S.hw8.command)}</code>
-            <button id="copy-hw8" class="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white px-2.5 py-1.5 text-[10px] font-semibold transition">
-              ${icon('copy', 'w-3 h-3')} 一鍵複製
-            </button>
-          </div>
-          <div class="mt-3 font-mono text-[10px] leading-5 text-slate-500">
-            <div>Collecting pyvision-bot</div>
-            <div>Successfully installed pyvision-bot-0.1.0</div>
-          </div>
-        </div>
+        <span class="font-mono text-[10px] text-slate-400">ZERO FRAMEWORK</span>
       </div>
-      <div class="mt-4 grid grid-cols-2 gap-2">
-        ${S.hw8.features.map((feature) => `
-          <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
-            <div class="text-slate-600">${icon(feature.icon, 'w-4 h-4')}</div>
-            <div class="mt-1.5 text-[11px] font-bold leading-4">${esc(feature.title)}</div>
-            <div class="mt-0.5 text-[9.5px] leading-4 text-slate-500">${esc(feature.text)}</div>
+      <div data-hw9-body></div>
+    `;
+
+    const body = $('[data-hw9-body]', host);
+
+    function paintSteps() {
+      const s = steps[stepIdx];
+      body.innerHTML = `
+        <div class="flex flex-wrap gap-1.5">
+          ${steps.map((item, i) => `
+            <button type="button" data-hw9-step="${i}"
+                    class="step-btn ${i === stepIdx ? 'active' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'} rounded-xl border px-3 py-1.5 text-[11.5px] font-semibold">
+              ${esc(item.step)}
+            </button>
+          `).join('')}
+        </div>
+
+        ${s ? `
+          <div class="mt-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-base font-bold text-ink">${esc(s.step)} · ${esc(s.title)}</h4>
+              <span class="font-mono text-[10.5px] text-blue-700 bg-blue-50 border border-blue-100 rounded-md px-2 py-0.5">${esc(s.file)}</span>
+            </div>
+            <p class="mt-1.5 text-[12.5px] leading-6 text-slate-600">${esc(s.problemSolved)}</p>
+
+            <div class="mt-3 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 px-3.5 py-2 bg-slate-900 border-b border-slate-800">
+                <code class="font-mono text-[10.5px] text-blue-300 truncate">$ ${esc(s.cmd)}</code>
+                <button type="button" data-copy-hw9 class="text-slate-400 hover:text-white transition shrink-0" aria-label="複製指令">${icon('copy', 'w-3.5 h-3.5')}</button>
+              </div>
+              <pre class="code-block p-3.5 text-emerald-200 overflow-x-auto code-scroll"><code>${esc(s.output)}</code></pre>
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      $$('[data-hw9-step]', body).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stepIdx = Number(btn.dataset.hw9Step);
+          paintSteps();
+        });
+      });
+      $('[data-copy-hw9]', body)?.addEventListener('click', () => {
+        if (s) copyText(s.cmd);
+      });
+      refreshIcons();
+    }
+
+    function paintChapters() {
+      body.innerHTML = `
+        <div class="rounded-2xl border border-slate-200/90 bg-white p-4 space-y-2 max-h-[340px] overflow-y-auto light-scroll">
+          ${chapters.map((c) => `
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2">
+              <div class="min-w-0">
+                <span class="font-mono text-[10px] font-bold text-accent mr-2">${esc(c.ch)}</span>
+                <span class="text-[12.5px] font-bold text-ink">${esc(c.title)}</span>
+              </div>
+              <span class="rounded-md bg-white border border-slate-200 px-2 py-0.5 font-mono text-[10px] text-slate-600 shrink-0">${esc(c.codeRef)}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function paint() {
+      $$('[data-hw9-view]', host).forEach((b) => {
+        b.setAttribute('aria-selected', String(b.dataset.hw9View === view));
+      });
+      if (view === 'steps') paintSteps();
+      else paintChapters();
+    }
+
+    $$('[data-hw9-view]', host).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        view = btn.dataset.hw9View;
+        paint();
+      });
+    });
+
+    paint();
+  }
+
+  /* ---------- 8. HW10 Lean 4 ---------- */
+  function buildHw10Panel(host, proj) {
+    const cfg = proj.interactiveConfig || {};
+    const metrics = cfg.engineeringMetrics || [];
+    const domains = cfg.domains || [];
+    let view = 'audit';
+    let domIdx = 0;
+
+    host.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200/90 shadow-sm" role="tablist">
+          <button type="button" data-hw10-view="audit" aria-selected="true" class="sub-tab-btn rounded-lg px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-600">公理稽核與 CI</button>
+          <button type="button" data-hw10-view="domains" aria-selected="false" class="sub-tab-btn rounded-lg px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-600">四大數學領域</button>
+        </div>
+        <span class="font-mono text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5">ZERO SORRYAX</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+        ${metrics.map((m) => `
+          <div class="rounded-xl border border-slate-200/90 bg-white p-3">
+            <div class="font-mono text-[9.5px] text-slate-400">${esc(m.label)}</div>
+            <div class="mt-0.5 font-display text-sm font-black text-ink">${esc(m.value)}</div>
+            <div class="mt-0.5 text-[10.5px] text-slate-500 leading-4 truncate">${esc(m.sub)}</div>
           </div>
         `).join('')}
       </div>
+      <div data-hw10-body></div>
     `;
 
-    const copyButton = $('#copy-hw8');
-    if (copyButton) copyButton.addEventListener('click', () => copyText(S.hw8.command));
-    refreshIcons();
+    const body = $('[data-hw10-body]', host);
+
+    function paintDomains() {
+      const d = domains[domIdx];
+      body.innerHTML = `
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          ${domains.map((item, i) => `
+            <button type="button" data-hw10-dom="${i}"
+                    class="step-btn ${i === domIdx ? 'active' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'} rounded-xl border px-3 py-1.5 text-[11.5px] font-semibold">
+              ${esc(item.name)}
+            </button>
+          `).join('')}
+        </div>
+        ${d ? `
+          <div class="rounded-2xl border border-slate-200/90 bg-white p-4">
+            <ul class="space-y-1.5">
+              ${(d.theorems || []).map((t) => `
+                <li class="flex items-start gap-2 text-[12px] leading-6 text-slate-700">
+                  <span class="mt-1 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600">${icon('check', 'w-2.5 h-2.5')}</span>
+                  <span>${esc(t)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        ` : ''}
+      `;
+
+      $$('[data-hw10-dom]', body).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          domIdx = Number(btn.dataset.hw10Dom);
+          paintDomains();
+        });
+      });
+      refreshIcons();
+    }
+
+    function paint() {
+      $$('[data-hw10-view]', host).forEach((b) => {
+        b.setAttribute('aria-selected', String(b.dataset.hw10View === view));
+      });
+      if (view === 'audit') buildTerminalPanel(body, proj.terminalDemo);
+      else paintDomains();
+    }
+
+    $$('[data-hw10-view]', host).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        view = btn.dataset.hw10View;
+        paint();
+      });
+    });
+
+    paint();
   }
 
-  /* ================= STACK & MINDSET ================= */
+  /* ---------- 9. DeepShield ---------- */
+  function buildDeepShieldPanel(host, proj) {
+    const cfg = proj.interactiveConfig || {};
+    const modes = cfg.modes || {};
+    const weights = cfg.weights || [];
+    let modeKey = 'modeA';
+
+    host.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200/90 shadow-sm" role="tablist">
+          <button type="button" data-ds-key="modeA" aria-selected="true" class="sub-tab-btn rounded-lg px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-600">模式 A｜事後深度鑑定</button>
+          <button type="button" data-ds-key="modeB" aria-selected="false" class="sub-tab-btn rounded-lg px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-600">模式 B｜Chrome MV3 即時盾</button>
+        </div>
+        <span class="font-mono text-[10px] text-blue-700 bg-blue-50 border border-blue-100 rounded-md px-2.5 py-1">trust = 100 - fake_prob</span>
+      </div>
+
+      <div data-ds-body></div>
+
+      <div class="mt-3.5 rounded-2xl border border-slate-200/90 bg-white p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="font-mono text-[10px] tracking-[0.16em] text-slate-400">FOUR-DIMENSION WEIGHTS</span>
+          <span class="font-mono text-[10px] text-slate-500">30% + 30% + 25% + 15%</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3" data-ds-weights>
+          ${weights.map((w) => `
+            <div>
+              <div class="flex items-center justify-between text-[12px]">
+                <span class="font-bold text-ink">${esc(w.name.split('（')[0])}</span>
+                <span class="font-mono font-bold text-slate-700">${w.weight}%</span>
+              </div>
+              <div class="mt-1 h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="weight-bar h-full rounded-full" data-weight="${w.weight}" style="background:${esc(w.color)}"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    const body = $('[data-ds-body]', host);
+
+    function animateWeights() {
+      const bars = $$('[data-weight]', host);
+      bars.forEach((b) => { b.style.width = '0%'; });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          bars.forEach((b) => { b.style.width = `${b.dataset.weight}%`; });
+        });
+      });
+    }
+
+    function paintMode() {
+      const m = modes[modeKey];
+      $$('[data-ds-key]', host).forEach((b) => {
+        b.setAttribute('aria-selected', String(b.dataset.dsKey === modeKey));
+      });
+      if (!m) return;
+
+      body.innerHTML = `
+        <div class="rounded-2xl border border-slate-200/90 bg-white p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-[10px] font-semibold tracking-wider text-blue-700 bg-blue-50 border border-blue-100 rounded-full px-2.5 py-0.5">${esc(m.badge)}</span>
+            <span class="font-mono text-[10.5px] text-slate-500">${esc(m.endpoint)}</span>
+          </div>
+          <p class="mt-2 text-[12.5px] leading-6 text-slate-600">${esc(m.description)}</p>
+
+          <div class="mt-3 grid sm:grid-cols-2 gap-2.5">
+            <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+              <div class="px-3 py-1.5 bg-slate-900 border-b border-slate-800 font-mono text-[9.5px] text-slate-400">REQUEST</div>
+              <pre class="code-block p-3 text-blue-200 overflow-x-auto code-scroll max-h-[150px]"><code>${esc(m.requestSample)}</code></pre>
+            </div>
+            <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+              <div class="px-3 py-1.5 bg-slate-900 border-b border-slate-800 font-mono text-[9.5px] text-emerald-400">RESPONSE</div>
+              <pre class="code-block p-3 text-emerald-200 overflow-x-auto code-scroll max-h-[150px]"><code>${esc(m.responseSample)}</code></pre>
+            </div>
+          </div>
+        </div>
+      `;
+      animateWeights();
+    }
+
+    $$('[data-ds-key]', host).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modeKey = btn.dataset.dsKey;
+        paintMode();
+      });
+    });
+
+    paintMode();
+  }
+
+  /* ================= STACK, MINDSET & FOOTER ================= */
   function renderStack() {
     const host = $('#stack-grid');
-    if (host) {
+    if (host && S && S.stack) {
       host.innerHTML = S.stack.map((group) => `
         <article class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
           <div class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 border border-slate-200 text-slate-600">${icon(group.icon, 'w-4 h-4')}</div>
@@ -761,7 +1352,7 @@
     }
 
     const mindset = $('#mindset-grid');
-    if (mindset) {
+    if (mindset && S && S.mindset) {
       mindset.innerHTML = S.mindset.map((item) => `
         <article class="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm hover:shadow-soft transition">
           <div class="flex items-center justify-between">
@@ -772,7 +1363,7 @@
           <p class="mt-2 text-[12.5px] leading-6 text-slate-600">${esc(item.text)}</p>
           <ul class="mt-4 space-y-2 border-t border-slate-100 pt-4">
             ${item.points.map((point) => `
-              <li class="flex items-start gap-2 text-[11px] leading-5 text-slate-500">
+              <li class="flex items-start gap-2 text-[11.5px] leading-5 text-slate-500">
                 <span class="mt-1.5 w-1 h-1 rounded-full bg-accent shrink-0"></span>${esc(point)}
               </li>
             `).join('')}
@@ -780,13 +1371,12 @@
         </article>
       `).join('');
     }
-
     refreshIcons();
   }
 
   function renderFooterLinks() {
     const host = $('#footer-links');
-    if (!host) return;
+    if (!host || !S || !S.footerLinks) return;
 
     host.innerHTML = S.footerLinks.map((link) => `
       <a href="${esc(link.href)}" target="_blank" rel="noopener"
@@ -801,7 +1391,6 @@
         <div class="mt-4 font-mono text-[10px] text-slate-400 group-hover:text-accent transition truncate">${esc(link.label)}</div>
       </a>
     `).join('');
-
     refreshIcons();
   }
 
@@ -810,7 +1399,7 @@
 
   function openLightbox(gallery, index) {
     const box = $('#lightbox');
-    if (!box) return;
+    if (!box || !gallery.length) return;
     lightboxState.open = true;
     lightboxState.gallery = gallery;
     lightboxState.index = index;
@@ -825,22 +1414,14 @@
     const gallery = lightboxState.gallery;
     const shot = gallery[lightboxState.index];
     if (!shot) return;
-
-    const image = $('#lb-img');
-    const title = $('#lb-title');
-    const caption = $('#lb-caption');
-    const counter = $('#lb-counter');
-    const prev = $('#lb-prev');
-    const next = $('#lb-next');
-
-    image.src = shot.src;
-    image.alt = shot.title;
-    title.textContent = shot.title;
-    caption.textContent = shot.caption || '';
-    counter.textContent = `${String(lightboxState.index + 1).padStart(2, '0')} / ${String(gallery.length).padStart(2, '0')}`;
+    $('#lb-img').src = shot.src;
+    $('#lb-img').alt = shot.title;
+    $('#lb-title').textContent = shot.title;
+    $('#lb-caption').textContent = shot.caption || '';
+    $('#lb-counter').textContent = `${String(lightboxState.index + 1).padStart(2, '0')} / ${String(gallery.length).padStart(2, '0')}`;
     const multiple = gallery.length > 1;
-    prev.classList.toggle('hidden', !multiple);
-    next.classList.toggle('hidden', !multiple);
+    $('#lb-prev').classList.toggle('hidden', !multiple);
+    $('#lb-next').classList.toggle('hidden', !multiple);
   }
 
   function closeLightbox() {
@@ -859,79 +1440,7 @@
     paintLightbox();
   }
 
-  /* ================= PROJECT MODAL ================= */
-  let modalOpen = false;
-
-  function openProject(key) {
-    const project = S.projects[key];
-    if (!project) return;
-
-    const modal = $('#project-modal');
-    if (!modal) return;
-
-    $('#pm-kicker').textContent = project.kicker;
-    $('#pm-title').textContent = project.title;
-    $('#pm-subtitle').textContent = project.subtitle;
-
-    $('#pm-stack').innerHTML = (project.stack || []).map((item) => `
-      <span class="rounded-md bg-slate-100 border border-slate-200/80 px-2.5 py-1 font-mono text-[10px] text-slate-600">${esc(item)}</span>
-    `).join('');
-
-    $('#pm-highlights').innerHTML = (project.highlights || []).map((item) => `
-      <div class="flex items-start gap-3">
-        <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600 border border-blue-100">${icon('check', 'w-3.5 h-3.5')}</span>
-        <p class="text-[12.5px] leading-6 text-slate-600">${esc(item)}</p>
-      </div>
-    `).join('');
-
-    const commandWrap = $('#pm-command-wrap');
-    if (project.command) {
-      commandWrap.classList.remove('hidden');
-      $('#pm-command').textContent = project.command;
-    } else {
-      commandWrap.classList.add('hidden');
-    }
-
-    const linkWrap = $('#pm-link-wrap');
-    if (project.link) {
-      linkWrap.innerHTML = `
-        <a href="${esc(project.link)}" target="_blank" rel="noopener"
-           class="inline-flex items-center gap-2 rounded-full bg-ink text-white px-4 py-2.5 text-xs font-semibold hover:bg-slate-800 transition">
-          ${icon('external-link', 'w-3.5 h-3.5')} 開啟相關連結
-        </a>
-      `;
-    } else {
-      linkWrap.innerHTML = '';
-    }
-
-    modalOpen = true;
-    modal.classList.remove('hidden-modal');
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('modal-open');
-    refreshIcons();
-  }
-
-  function closeProject() {
-    const modal = $('#project-modal');
-    if (!modal) return;
-    modalOpen = false;
-    modal.classList.add('hidden-modal');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('modal-open');
-  }
-
-  function bindProjectLinks() {
-    document.addEventListener('click', (event) => {
-      const trigger = event.target.closest('.project-link, [data-project]');
-      if (!trigger) return;
-      const key = trigger.dataset.project;
-      if (!key) return;
-      event.preventDefault();
-      openProject(key);
-    });
-  }
-
-  /* ================= SECTION NAVIGATION ================= */
+  /* ================= SECTION DOTS, REVEAL & PROGRESS ================= */
   const sections = $$('main section[data-section]');
   let activeSection = 0;
 
@@ -968,7 +1477,6 @@
 
   function watchSections() {
     if (!('IntersectionObserver' in window)) return;
-
     const observer = new IntersectionObserver((entries) => {
       const visible = entries
         .filter((entry) => entry.isIntersecting)
@@ -979,8 +1487,7 @@
         activeSection = index;
         paintSectionDots();
       }
-    }, { rootMargin: '-42% 0px -48% 0px', threshold: [0, 0.15, 0.4, 0.75] });
-
+    }, { rootMargin: '-38% 0px -48% 0px', threshold: [0, 0.15, 0.4, 0.75] });
     sections.forEach((section) => observer.observe(section));
   }
 
@@ -997,7 +1504,7 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
     items.forEach((item) => observer.observe(item));
   }
 
@@ -1010,10 +1517,12 @@
     bar.style.width = `${Math.min(100, Math.max(0, percent))}%`;
   }
 
-  /* ================= KEYBOARD ================= */
+  /* ================= KEYBOARD & HASH ROUTING ================= */
   function bindKeyboard() {
     document.addEventListener('keydown', (event) => {
       const key = event.key;
+      const active = document.activeElement;
+      if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) return;
 
       if (lightboxState.open) {
         if (key === 'Escape') { event.preventDefault(); closeLightbox(); }
@@ -1022,54 +1531,55 @@
         return;
       }
 
-      if (modalOpen) {
-        if (key === 'Escape') { event.preventDefault(); closeProject(); }
+      if (key === 'ArrowLeft') {
+        event.preventDefault();
+        selectModule(activeIndex - 1, { updateHash: true, scrollToConsole: false, centerDock: true });
+        return;
+      }
+      if (key === 'ArrowRight') {
+        event.preventDefault();
+        selectModule(activeIndex + 1, { updateHash: true, scrollToConsole: false, centerDock: true });
         return;
       }
 
-      const isNext = key === 'PageDown' || key === 'ArrowDown';
-      const isPrev = key === 'PageUp' || key === 'ArrowUp';
-
-      if (isNext || isPrev) {
-        const active = document.activeElement;
-        if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) return;
+      if (key === 'PageDown') {
         event.preventDefault();
-        goToSection(activeSection + (isNext ? 1 : -1));
-        return;
-      }
-
-      if (key === 'Home') {
+        goToSection(activeSection + 1);
+      } else if (key === 'PageUp') {
         event.preventDefault();
-        goToSection(0);
-      } else if (key === 'End') {
-        event.preventDefault();
-        goToSection(sections.length - 1);
+        goToSection(activeSection - 1);
       }
     });
+  }
+
+  function applyHash(shouldScroll) {
+    const hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+    if (!hash) return false;
+    const idx = PROJECTS.findIndex((p) => p.id.toLowerCase() === hash);
+    if (idx >= 0) {
+      selectModule(idx, { updateHash: false, scrollToConsole: shouldScroll, centerDock: true });
+      return true;
+    }
+    return false;
   }
 
   /* ================= INIT ================= */
   function init() {
     renderHero();
-    renderMetrics();
-    renderDeepshield();
-    renderDivisionTabs();
-    renderHw5();
-    renderTimeline();
-    renderHw3();
-    renderHw6();
-    renderHw10();
-    renderHw7();
-    renderHw9();
-    renderHw8();
+    bindDock();
+
+    if (!applyHash(true)) {
+      selectModule(0, { updateHash: false, scrollToConsole: false, centerDock: false });
+    }
+
     renderStack();
     renderFooterLinks();
-
     buildSectionDots();
     watchSections();
     watchReveal();
     bindKeyboard();
-    bindProjectLinks();
+
+    window.addEventListener('hashchange', () => applyHash(true));
 
     $('#lb-close')?.addEventListener('click', closeLightbox);
     $('#lb-prev')?.addEventListener('click', () => moveLightbox(-1));
@@ -1079,21 +1589,12 @@
     });
     $('#lb-img')?.addEventListener('click', (event) => event.stopPropagation());
 
-    $('#pm-close')?.addEventListener('click', closeProject);
-    $('#project-modal')?.addEventListener('click', (event) => {
-      if (event.target === event.currentTarget) closeProject();
-    });
-    $('#pm-copy')?.addEventListener('click', () => {
-      const command = $('#pm-command')?.textContent || '';
-      if (command) copyText(command);
-    });
-
     window.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress);
     updateProgress();
 
     refreshIcons();
-    setTimeout(refreshIcons, 400);
+    setTimeout(refreshIcons, 350);
   }
 
   if (document.readyState === 'loading') {

@@ -44,7 +44,7 @@
       --line: rgba(226, 232, 240, 0.85);
     }
 
-    html { scroll-padding-top: 92px; }
+    html { scroll-padding-top: 84px; }
     body {
       background: #FFFFFF;
       color: var(--ink);
@@ -65,7 +65,7 @@
     }
 
     .glass {
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.84);
       backdrop-filter: saturate(180%) blur(18px);
       -webkit-backdrop-filter: saturate(180%) blur(18px);
     }
@@ -96,23 +96,14 @@
 
     .reveal {
       opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 700ms cubic-bezier(.2,.7,.2,1), transform 700ms cubic-bezier(.2,.7,.2,1);
+      transform: translateY(20px);
+      transition: opacity 650ms cubic-bezier(.2,.7,.2,1), transform 650ms cubic-bezier(.2,.7,.2,1);
       will-change: opacity, transform;
     }
     .reveal.is-visible { opacity: 1; transform: translateY(0); }
     @media (prefers-reduced-motion: reduce) {
       .reveal { opacity: 1; transform: none; transition: none; }
       html { scroll-behavior: auto; }
-    }
-
-    .metric-card {
-      transition: transform 320ms cubic-bezier(.2,.7,.2,1), box-shadow 320ms cubic-bezier(.2,.7,.2,1), border-color 320ms;
-    }
-    .metric-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 30px 70px -32px rgba(15, 23, 42, 0.28);
-      border-color: rgba(37, 99, 235, 0.28);
     }
 
     .section-dot {
@@ -145,16 +136,40 @@
     }
     .section-dot:hover span { opacity: 1; transform: translateY(-50%) translateX(0); }
 
-    .tab-btn { transition: all 260ms ease; }
-    .tab-btn[aria-selected="true"] {
-      background: #0F172A;
-      color: #fff;
+    /* Horizontal Thumbnail Dock (Style 3) */
+    .dock-scroll::-webkit-scrollbar { height: 6px; }
+    .dock-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    .dock-card {
+      transition: all 220ms cubic-bezier(.2,.7,.2,1);
+    }
+    .dock-card:hover:not(.active) {
+      transform: translateY(-2px);
+      border-color: #94A3B8;
+      background: #FFFFFF;
+    }
+    .dock-card.active {
       border-color: #0F172A;
-      box-shadow: 0 14px 30px -18px rgba(15, 23, 42, 0.7);
+      box-shadow: 0 0 0 2px #0F172A, 0 14px 28px -16px rgba(15, 23, 42, 0.45);
+      background: #FFFFFF;
+    }
+
+    @keyframes stageFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stage-enter {
+      animation: stageFadeIn 240ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .sub-tab-btn { transition: all 200ms ease; }
+    .sub-tab-btn[aria-selected="true"] {
+      background: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.7);
     }
 
     .arch-node {
-      transition: all 240ms ease;
+      transition: all 220ms ease;
       border: 1px solid rgba(203, 213, 225, 0.9);
       background: #fff;
       text-align: left;
@@ -162,30 +177,29 @@
     .arch-node:hover { border-color: rgba(37, 99, 235, 0.5); transform: translateY(-2px); box-shadow: 0 14px 34px -22px rgba(37,99,235,.55); }
     .arch-node.active {
       border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10), 0 18px 40px -24px rgba(37,99,235,.5);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12), 0 16px 36px -24px rgba(37,99,235,.5);
       background: linear-gradient(180deg, #fff, #F8FAFF);
     }
-    .arch-link { stroke: #CBD5E1; stroke-width: 1.5; stroke-dasharray: 4 5; }
 
-    .thumb { transition: all 220ms ease; }
-    .thumb.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.14); }
+    .thumb { transition: all 200ms ease; }
+    .thumb.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.16); }
     .thumb:hover { border-color: #93C5FD; }
 
     .code-block {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12.5px;
-      line-height: 1.75;
+      font-size: 12px;
+      line-height: 1.72;
       tab-size: 2;
     }
-    .code-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .code-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
     .code-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
 
-    .weight-bar { width: 0%; transition: width 900ms cubic-bezier(.2,.7,.2,1); }
+    .light-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .light-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
 
-    .ds-mode-btn { transition: all 220ms ease; }
-    .ds-mode-btn[aria-selected="true"] { background: #0F172A; color: #fff; }
+    .weight-bar { width: 0%; transition: width 850ms cubic-bezier(.2,.7,.2,1); }
 
-    .step-btn { transition: all 220ms ease; }
+    .step-btn { transition: all 200ms ease; }
     .step-btn.active { border-color: var(--accent); background: #EFF6FF; color: #1D4ED8; box-shadow: 0 0 0 3px rgba(37,99,235,.10); }
 
     .marquee-track { animation: marquee 32s linear infinite; }
@@ -195,15 +209,9 @@
     .float-slow { animation: floaty 7s ease-in-out infinite; }
     @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
-    .modal-open, .lightbox-open { overflow: hidden; }
-
+    .lightbox-open { overflow: hidden; }
     .lightbox { transition: opacity 220ms ease, visibility 220ms ease; }
     .lightbox.hidden-lb { opacity: 0; visibility: hidden; pointer-events: none; }
-
-    .modal-card { transition: transform 260ms cubic-bezier(.2,.7,.2,1), opacity 260ms; }
-    .modal.hidden-modal .modal-card { transform: translateY(14px) scale(.985); opacity: 0; }
-    .modal.hidden-modal { opacity: 0; visibility: hidden; pointer-events: none; }
-    .modal { transition: opacity 220ms ease, visibility 220ms ease; }
 
     .fallback-img {
       display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px;
@@ -223,7 +231,7 @@
 
   <!-- ================= NAV ================= -->
   <nav class="glass fixed top-0 inset-x-0 z-[60] border-b border-slate-200/70">
-    <div class="max-w-7xl mx-auto px-6 h-[72px] flex items-center justify-between gap-6">
+    <div class="max-w-7xl mx-auto px-6 h-[68px] flex items-center justify-between gap-6">
       <a href="#hero" class="flex items-center gap-3 group shrink-0">
         <span class="w-9 h-9 rounded-xl bg-ink text-white grid place-items-center shadow-soft">
           <i data-lucide="command" class="w-4 h-4"></i>
@@ -234,16 +242,15 @@
         </span>
       </a>
 
-      <div class="hidden lg:flex items-center gap-1 text-[13px] font-medium text-slate-600">
-        <a href="#metrics" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">數據牆</a>
-        <a href="#deepshield" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">旗艦作品</a>
-        <a href="#divisions" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">研發部門</a>
-        <a href="#stack" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">技術棧</a>
-        <a href="#closing" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">快速入口</a>
+      <div class="hidden md:flex items-center gap-1 text-[13px] font-medium text-slate-600">
+        <a href="#hero" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">總覽</a>
+        <a href="#console" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">專案控制台</a>
+        <a href="#stack" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">技術棧與心法</a>
+        <a href="#closing" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">快速入口</a>
       </div>
 
       <div class="flex items-center gap-3">
-        <span class="hidden sm:inline-flex items-center gap-2 text-[11px] font-mono tracking-wider text-slate-500 border border-slate-200 rounded-full px-3 py-1.5">
+        <span class="hidden sm:inline-flex items-center gap-2 text-[11px] font-mono tracking-wider text-slate-500 border border-slate-200 rounded-full px-3 py-1.5 bg-white/70">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> LIVE REPORT
         </span>
         <a href="https://github.com/Chifeng-chiu/_se" target="_blank" rel="noopener"
@@ -259,33 +266,33 @@
 
   <main>
     <!-- ================= 1. HERO ================= -->
-    <section id="hero" data-section="01 / OPENING" class="relative min-h-screen flex items-center pt-32 pb-24 overflow-hidden">
+    <section id="hero" data-section="01 / OPENING" class="relative min-h-[88vh] flex items-center pt-24 pb-16 overflow-hidden">
       <div class="absolute inset-0 grid-paper opacity-80"></div>
       <div class="blob w-[520px] h-[520px] bg-blue-200 -top-32 -right-24"></div>
       <div class="blob w-[420px] h-[420px] bg-indigo-100 bottom-0 -left-24"></div>
       <div class="blob w-[300px] h-[300px] bg-sky-100 top-1/3 left-1/3 opacity-40"></div>
 
       <div class="relative max-w-7xl mx-auto px-6 w-full">
-        <div class="grid lg:grid-cols-12 gap-14 items-center">
-          <div class="lg:col-span-7 reveal">
+        <div class="grid md:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div class="md:col-span-7 reveal">
             <div class="inline-flex items-center gap-3 rounded-full border border-slate-200 bg-white/80 px-4 py-2 shadow-sm">
               <span class="w-2 h-2 rounded-full bg-accent"></span>
               <span class="font-mono text-[10px] sm:text-[11px] tracking-[0.18em] text-slate-600">CHIFENG ENGINEERING // 115-1 現代軟體工程年度技術報告</span>
             </div>
 
-            <h1 class="font-display mt-7 text-[2.65rem] leading-[1.08] sm:text-5xl lg:text-[2.95rem] xl:text-[3.55rem] font-black tracking-[-0.045em]">
+            <h1 class="font-display mt-6 text-[2.4rem] leading-[1.08] sm:text-5xl xl:text-[3.5rem] font-black tracking-[-0.045em]">
               從單機腳本到全棧工程：<br class="hidden sm:block" />
               <span class="gradient-text">現代軟體工程技術光譜</span>
             </h1>
 
-            <p class="mt-7 text-[15px] sm:text-lg leading-8 text-slate-600 max-w-2xl">
+            <p class="mt-6 text-[15px] sm:text-lg leading-8 text-slate-600 max-w-2xl">
               國立金門大學 資訊工程學系｜邱祺峰（座號 43）｜指導教師：陳鍾誠。
-              完整紀錄一學期從零依賴 CLI，一路演進至微服務、自動化測試、雲端邊緣部署、AI Agent 與形式化驗證的工程實踐。
+              收錄 11 個獨立實作模組——橫跨零依賴 CLI、全端校務、桌面 CI、Docker 微服務、測試沙箱、3D 邊緣部署、PyPI 套件、手刻 AI Agent、Lean 4 形式驗證與深偽防禦。
             </p>
 
-            <div class="mt-9 flex flex-col sm:flex-row gap-3">
-              <a href="#metrics" class="inline-flex items-center justify-center gap-2 rounded-full bg-accent text-white px-7 py-3.5 text-sm font-semibold shadow-glow hover:bg-blue-700 transition">
-                開始導覽 <i data-lucide="arrow-down" class="w-4 h-4"></i>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a href="#console" class="inline-flex items-center justify-center gap-2 rounded-full bg-accent text-white px-7 py-3.5 text-sm font-semibold shadow-glow hover:bg-blue-700 transition">
+                進入專案控制台 <i data-lucide="arrow-down" class="w-4 h-4"></i>
               </a>
               <a href="https://github.com/Chifeng-chiu/_se" target="_blank" rel="noopener"
                  class="inline-flex items-center justify-center gap-2 rounded-full bg-white border border-slate-200 px-7 py-3.5 text-sm font-semibold hover:border-slate-300 hover:shadow-soft transition">
@@ -293,23 +300,23 @@
               </a>
             </div>
 
-            <div class="mt-12 grid grid-cols-3 gap-4 max-w-xl">
+            <div class="mt-10 grid grid-cols-3 gap-4 max-w-md">
               <div class="border-l-2 border-accent/30 pl-4">
                 <div class="font-display text-2xl font-black">10</div>
                 <div class="font-mono text-[10px] tracking-wider text-slate-500 mt-1">HOMEWORKS</div>
               </div>
               <div class="border-l-2 border-accent/30 pl-4">
-                <div class="font-display text-2xl font-black">6</div>
-                <div class="font-mono text-[10px] tracking-wider text-slate-500 mt-1">DIVISIONS</div>
-              </div>
-              <div class="border-l-2 border-accent/30 pl-4">
                 <div class="font-display text-2xl font-black">1</div>
                 <div class="font-mono text-[10px] tracking-wider text-slate-500 mt-1">FLAGSHIP</div>
+              </div>
+              <div class="border-l-2 border-accent/30 pl-4">
+                <div class="font-display text-2xl font-black">21</div>
+                <div class="font-mono text-[10px] tracking-wider text-slate-500 mt-1">VISUAL ASSETS</div>
               </div>
             </div>
           </div>
 
-          <div class="lg:col-span-5 reveal" style="transition-delay:120ms">
+          <div class="md:col-span-5 reveal" style="transition-delay:120ms">
             <div class="relative">
               <div class="absolute -inset-4 bg-gradient-to-tr from-blue-100 via-transparent to-indigo-100 rounded-[2rem] blur-2xl opacity-80"></div>
               <div class="relative rounded-3xl border border-slate-200/90 bg-white/90 shadow-soft overflow-hidden float-slow">
@@ -325,18 +332,18 @@
                   <div class="flex items-center justify-between">
                     <div>
                       <div class="font-mono text-[10px] tracking-[0.18em] text-slate-400">SYSTEM STATUS</div>
-                      <div class="mt-1 text-lg font-bold">ALL SYSTEMS OPERATIONAL</div>
+                      <div class="mt-1 text-lg font-bold">ALL 11 MODULES OPERATIONAL</div>
                     </div>
-                    <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 px-3 py-1 text-[10px] font-mono">99.98%</span>
+                    <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 px-3 py-1 text-[10px] font-mono">100%</span>
                   </div>
 
-                  <div class="mt-6 space-y-3" id="hero-signals"></div>
+                  <div class="mt-5 space-y-2" id="hero-signals"></div>
 
-                  <div class="mt-7 rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
+                  <div class="mt-5 rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
                     <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 tracking-wider">
                       <span>ENGINEERING VELOCITY</span><span>115-1</span>
                     </div>
-                    <div class="mt-4 flex items-end gap-1.5 h-16" id="hero-bars"></div>
+                    <div class="mt-3 flex items-end gap-1.5 h-12" id="hero-bars"></div>
                   </div>
                 </div>
               </div>
@@ -346,332 +353,45 @@
       </div>
     </section>
 
-    <!-- ================= 2. METRICS ================= -->
-    <section id="metrics" data-section="02 / METRICS" class="relative bg-cloud py-24 sm:py-28 border-y border-slate-200/70">
+    <!-- ================= 2. SPOTLIGHT CONSOLE (CLEAN STAGE + COLLAPSIBLE README) ================= -->
+    <section id="console" data-section="02 / CONSOLE" class="relative bg-mist py-16 sm:py-20 border-y border-slate-200/70">
       <div class="max-w-7xl mx-auto px-6">
-        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 reveal">
+        <!-- Header + Dock Scroll Controls -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal">
           <div>
-            <p class="kicker">02 / ENGINEERING METRICS</p>
-            <h2 class="font-display mt-4 text-3xl sm:text-5xl font-black tracking-[-0.04em]">工程數據牆</h2>
-            <p class="mt-4 text-slate-600 max-w-2xl leading-7">用可量化的成果，回顧一學期的技術跨度：從零依賴命令列工具到形式化數學證明。</p>
+            <p class="kicker">02 / SPOTLIGHT CONSOLE</p>
+            <h2 class="font-display mt-2 text-2xl sm:text-4xl font-black tracking-[-0.04em]">專案展示舞台</h2>
           </div>
-          <div class="font-mono text-[11px] text-slate-400 tracking-[0.14em]">SOURCE / _SE REPOSITORY · 2026</div>
+
+          <div class="flex items-center gap-2">
+            <span class="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-500 bg-white border border-slate-200/90 rounded-full px-3 py-1.5 shadow-sm">
+              按 <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-ink font-semibold">←</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-ink font-semibold">→</kbd> 切換專案
+            </span>
+            <button type="button" id="dock-scroll-left" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-600 grid place-items-center shadow-sm transition" aria-label="向左滑動縮圖列">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button type="button" id="dock-scroll-right" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-600 grid place-items-center shadow-sm transition" aria-label="向右滑動縮圖列">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
 
-        <div id="metrics-grid" class="mt-12 grid grid-cols-2 lg:grid-cols-6 gap-4 auto-rows-[192px]"></div>
+        <!-- Style 3: Single-Row Horizontal Thumbnail Dock -->
+        <div id="module-dock" class="dock-scroll mt-5 flex gap-3 overflow-x-auto pb-3 pt-1 px-0.5 snap-x reveal" role="tablist" aria-label="11 個專案縮圖切換列"></div>
+
+        <!-- Main Clean Stage (Default shows crisp overview + visual; full README tucked inside expandable drawer) -->
+        <div id="console-stage" class="mt-4"></div>
+
+        <!-- Stage Bottom Prev / Next Navigation -->
+        <div id="stage-nav" class="mt-5 grid sm:grid-cols-2 gap-3.5"></div>
       </div>
     </section>
 
-    <!-- ================= 3. DEEPSHIELD ================= -->
-    <section id="deepshield" data-section="03 / FLAGSHIP" class="relative py-24 sm:py-32 overflow-hidden">
-      <div class="absolute inset-0 bg-gradient-to-b from-white via-blue-50/40 to-white pointer-events-none"></div>
-      <div class="relative max-w-7xl mx-auto px-6">
-        <div class="max-w-3xl reveal">
-          <div class="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-100 text-blue-700 px-3.5 py-1.5 text-[10px] font-mono tracking-[0.16em]">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> FLAGSHIP SPOTLIGHT
-          </div>
-          <h2 class="font-display mt-5 text-3xl sm:text-5xl font-black tracking-[-0.04em]">DeepShield</h2>
-          <p class="mt-4 text-lg text-slate-600 leading-8">AI 語音與深偽影片雙層防禦系統。543 個檔案，結合 FastAPI、React/Vite/TS、Chrome MV3、WebSocket 與 OpenCV，將多模態鑑識與即時防護整合在同一套系統中。</p>
-        </div>
-
-        <div class="mt-12 rounded-[2rem] border border-slate-200/90 bg-white shadow-soft overflow-hidden reveal">
-          <div class="grid lg:grid-cols-12">
-            <div class="lg:col-span-7 p-6 sm:p-9 border-b lg:border-b-0 lg:border-r border-slate-200/80">
-              <div id="ds-modes" class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80" role="tablist" aria-label="DeepShield 模式切換"></div>
-
-              <div id="ds-mode-panel" class="mt-7"></div>
-
-              <div class="mt-8 grid sm:grid-cols-2 gap-3" id="ds-pipeline"></div>
-
-              <div class="mt-8 rounded-2xl bg-slate-950 text-slate-200 p-5 overflow-hidden">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-[10px] tracking-[0.16em] text-slate-400">API CONTRACT</span>
-                  <span class="flex items-center gap-1.5 font-mono text-[10px] text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>READY</span>
-                </div>
-                <pre class="code-block mt-4 overflow-auto code-scroll text-slate-300"><code id="ds-code"></code></pre>
-              </div>
-            </div>
-
-            <div class="lg:col-span-5 p-6 sm:p-9 bg-slate-50/60">
-              <div class="flex items-start justify-between gap-4">
-                <div>
-                  <div class="font-mono text-[10px] tracking-[0.18em] text-slate-400">TRUST ENGINE</div>
-                  <h3 class="mt-1 text-xl font-bold">四維度防禦權重</h3>
-                </div>
-                <div class="rounded-xl border border-blue-100 bg-blue-50 px-3 py-2 text-right">
-                  <div class="font-mono text-[9px] text-blue-500 tracking-wider">FORMULA</div>
-                  <div class="font-mono text-[10.5px] text-blue-700 mt-0.5">trust_score = 100 - fake_probability</div>
-                </div>
-              </div>
-
-              <div id="ds-weights" class="mt-7 space-y-5"></div>
-
-              <div class="mt-8 rounded-2xl border border-slate-200 bg-white p-5">
-                <div class="flex items-center gap-2 text-sm font-semibold"><i data-lucide="plug-zap" class="w-4 h-4 text-accent"></i> 可擴充模型介面</div>
-                <p class="mt-2 text-[13px] leading-6 text-slate-600">保留 <code class="font-mono text-[12px] bg-slate-100 px-1.5 py-0.5 rounded">load_deep_model()</code>，可掛載 Xception、Wav2Vec2、Whisper 等深度模型，不需改動上層 API 與前端。</p>
-              </div>
-
-              <div class="mt-4 grid grid-cols-3 gap-2 text-center">
-                <div class="rounded-xl border border-slate-200 bg-white p-3">
-                  <div class="font-display text-lg font-black">543</div>
-                  <div class="font-mono text-[9px] text-slate-400 tracking-wider mt-1">FILES</div>
-                </div>
-                <div class="rounded-xl border border-slate-200 bg-white p-3">
-                  <div class="font-display text-lg font-black">2s</div>
-                  <div class="font-mono text-[9px] text-slate-400 tracking-wider mt-1">SCAN LOOP</div>
-                </div>
-                <div class="rounded-xl border border-slate-200 bg-white p-3">
-                  <div class="font-display text-lg font-black">4</div>
-                  <div class="font-mono text-[9px] text-slate-400 tracking-wider mt-1">ANALYZERS</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 4. DIVISIONS ================= -->
-    <section id="divisions" data-section="04 / DIVISIONS" class="relative bg-mist py-24 sm:py-28 border-y border-slate-200/70">
+    <!-- ================= 3. STACK & MINDSET ================= -->
+    <section id="stack" data-section="03 / TECH STACK" class="py-24 sm:py-28">
       <div class="max-w-7xl mx-auto px-6">
         <div class="max-w-3xl reveal">
-          <p class="kicker">04 / ENGINEERING DIVISIONS</p>
-          <h2 class="font-display mt-4 text-3xl sm:text-5xl font-black tracking-[-0.04em]">三大研發部門</h2>
-          <p class="mt-4 text-slate-600 leading-7">把十個作業依「工程能力光譜」重新整合：系統架構、品質驗證、AI 與邊緣部署。切換頁籤，進入每個部門的技術現場。</p>
-        </div>
-
-        <div id="division-tabs" class="mt-10 flex flex-col sm:flex-row gap-2 p-1.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm reveal" role="tablist" aria-label="研發部門"></div>
-
-        <div id="tab-system" class="tab-pane mt-8" role="tabpanel">
-          <div class="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-9 shadow-soft">
-            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-              <div>
-                <div class="kicker">SYSTEMS & INFRASTRUCTURE</div>
-                <h3 class="mt-2 text-2xl font-bold">HW5 · Docker 五容器微服務</h3>
-                <p class="mt-2 text-sm text-slate-600 max-w-2xl leading-6">點擊架構圖中的任一節點，查看該容器的職責、連接埠與設定細節。</p>
-              </div>
-              <button data-project="hw5" class="project-link inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-blue-700 transition">完整專案詳情 <i data-lucide="arrow-up-right" class="w-4 h-4"></i></button>
-            </div>
-
-            <div id="hw5-diagram" class="mt-8 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-7"></div>
-            <div id="hw5-detail" class="mt-5"></div>
-          </div>
-
-          <div class="mt-8">
-            <div class="flex items-center justify-between gap-4">
-              <div>
-                <div class="kicker">FOUNDATION TIMELINE</div>
-                <h3 class="mt-2 text-xl font-bold">基礎演進時間軸</h3>
-              </div>
-              <div class="hidden sm:block h-px flex-1 mx-5 bg-gradient-to-r from-slate-200 to-transparent"></div>
-            </div>
-            <div id="timeline" class="mt-6 grid lg:grid-cols-3 gap-4"></div>
-          </div>
-        </div>
-
-        <div id="tab-quality" class="tab-pane mt-8 hidden" role="tabpanel">
-          <div class="rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 via-white to-indigo-50 px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
-            <span class="font-mono text-[10px] tracking-[0.16em] text-blue-600">QUALITY ROADMAP</span>
-            <div class="text-sm font-semibold text-slate-700">離線測試與 CI (HW3) <span class="text-slate-400 mx-1">→</span> 六維度 Docker 測試沙箱 (HW6) <span class="text-slate-400 mx-1">→</span> 形式化數學證明 (HW10)</div>
-          </div>
-
-          <div class="mt-8 rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-9 shadow-soft">
-            <div class="flex flex-col lg:flex-row lg:items-start gap-8">
-              <div class="lg:w-[58%]">
-                <div class="flex items-center justify-between gap-4">
-                  <div>
-                    <div class="kicker">HW3 / DESKTOP APPLICATION</div>
-                    <h3 class="mt-2 text-2xl font-bold">NBA Tracker</h3>
-                  </div>
-                  <span class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-slate-100 border border-slate-200 px-3 py-1.5 text-[10px] font-mono text-slate-500">
-                    <i data-lucide="monitor" class="w-3.5 h-3.5"></i> REAL SCREENSHOTS
-                  </span>
-                </div>
-                <p class="mt-2 text-sm text-slate-600 leading-6">七分頁桌面應用，包含即時比分、Box Score、戰績、球隊詳情與 Canvas 自繪賽季走勢。以下為實際執行畫面。</p>
-
-                <div id="hw3-carousel" class="mt-6"></div>
-              </div>
-
-              <div class="lg:w-[42%]">
-                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5">
-                  <div class="font-mono text-[10px] tracking-[0.18em] text-slate-400">ENGINEERING VALUE</div>
-                  <div id="hw3-highlights" class="mt-4 space-y-3"></div>
-                </div>
-                <button data-project="hw3" class="project-link mt-4 w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold hover:border-slate-300 hover:shadow-sm transition">查看 HW3 詳情 <i data-lucide="arrow-up-right" class="w-4 h-4"></i></button>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-8 grid lg:grid-cols-12 gap-8">
-            <div class="lg:col-span-7">
-              <div class="flex items-end justify-between gap-4">
-                <div>
-                  <div class="kicker">HW6 / TESTING SANDBOX</div>
-                  <h3 class="mt-2 text-xl font-bold">TestPulse Omni · 六合一測試沙箱</h3>
-                </div>
-                <button data-project="hw6" class="project-link text-sm font-semibold text-accent hover:text-blue-700 transition">詳情 <i data-lucide="arrow-up-right" class="w-4 h-4 inline"></i></button>
-              </div>
-              <div id="hw6-grid" class="mt-5 grid sm:grid-cols-2 gap-3"></div>
-            </div>
-
-            <div class="lg:col-span-5">
-              <div class="flex items-end justify-between gap-4">
-                <div>
-                  <div class="kicker">HW10 / FORMAL VERIFICATION</div>
-                  <h3 class="mt-2 text-xl font-bold">Lean 4 形式化證明</h3>
-                </div>
-                <button data-project="hw10" class="project-link text-sm font-semibold text-accent hover:text-blue-700 transition">詳情 <i data-lucide="arrow-up-right" class="w-4 h-4 inline"></i></button>
-              </div>
-              <div id="hw10-card" class="mt-5"></div>
-            </div>
-          </div>
-        </div>
-
-        <div id="tab-ai" class="tab-pane mt-8 hidden" role="tabpanel">
-          <div class="grid xl:grid-cols-12 gap-8">
-            <div class="xl:col-span-8 rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-9 shadow-soft">
-              <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-                <div>
-                  <div class="kicker">HW7 / 3D × EDGE</div>
-                  <h3 class="mt-2 text-2xl font-bold">金門 3D 暗空與光影足跡地圖</h3>
-                  <p class="mt-2 text-sm text-slate-600 leading-6">Three.js 零後端 3D 互動視覺 × Cloudflare Workers 全球邊緣部署。</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <button id="hw7-live-btn" class="inline-flex items-center gap-2 rounded-full bg-accent text-white px-4 py-2.5 text-xs font-semibold hover:bg-blue-700 transition">
-                    <i data-lucide="play" class="w-3.5 h-3.5"></i> 現場啟動 3D 互動場景
-                  </button>
-                  <button id="hw7-static-btn" class="hidden inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold hover:border-slate-300 transition">
-                    <i data-lucide="image" class="w-3.5 h-3.5"></i> 切回靜態截圖
-                  </button>
-                </div>
-              </div>
-
-              <div class="mt-5 flex flex-wrap gap-2">
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-100 text-blue-700 px-3 py-1 text-[10px] font-mono">THREE.JS ZERO-BACKEND</span>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-100 text-amber-700 px-3 py-1 text-[10px] font-mono">CLOUDFLARE WORKERS</span>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 px-3 py-1 text-[10px] font-mono">AUTO HTTPS</span>
-              </div>
-
-              <div id="hw7-static" class="mt-6"></div>
-
-              <div id="hw7-live-wrap" class="mt-6 hidden">
-                <div class="rounded-2xl border border-slate-200 bg-slate-950 overflow-hidden">
-                  <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
-                    <span class="font-mono text-[10px] text-slate-400 tracking-wider">LIVE / THREE.JS WEBGL</span>
-                    <a href="https://frosty-king-4c81.s111410543.workers.dev/" target="_blank" rel="noopener" class="font-mono text-[10px] text-blue-300 hover:text-blue-200">CLOUDFLARE ↗</a>
-                  </div>
-                  <div id="hw7-iframe-host" class="relative aspect-video bg-slate-900">
-                    <div class="absolute inset-0 grid place-items-center text-slate-500 text-sm" id="hw7-iframe-loading">正在載入 3D 場景…</div>
-                  </div>
-                </div>
-                <p class="mt-2 text-[11px] text-slate-500">提示：可直接用滑鼠拖曳旋轉、滾輪縮放。切回靜態截圖會卸載 iframe，釋放 GPU 資源。</p>
-              </div>
-            </div>
-
-            <div class="xl:col-span-4">
-              <div class="self-start rounded-3xl border border-slate-200/90 bg-gradient-to-b from-slate-900 to-slate-950 text-white p-6 sm:p-7 shadow-soft">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-[10px] tracking-[0.18em] text-slate-400">CLOUDFLARE EDGE</span>
-                  <span class="inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>ONLINE</span>
-                </div>
-                <h4 class="mt-3 text-xl font-bold">Global Edge Deployment</h4>
-                <p class="mt-2 text-[13px] leading-6 text-slate-400">純靜態單檔 3D 應用，最適合交給邊緣網路。</p>
-
-                <ul class="mt-5 space-y-3 text-[13px]">
-                  <li class="flex items-start gap-3"><i data-lucide="globe-2" class="w-4 h-4 text-blue-400 mt-0.5 shrink-0"></i><span>全球邊緣 CDN，使用者從最近節點載入</span></li>
-                  <li class="flex items-start gap-3"><i data-lucide="lock" class="w-4 h-4 text-blue-400 mt-0.5 shrink-0"></i><span>自動 HTTPS 與憑證管理</span></li>
-                  <li class="flex items-start gap-3"><i data-lucide="server-off" class="w-4 h-4 text-blue-400 mt-0.5 shrink-0"></i><span>零伺服器維運成本</span></li>
-                </ul>
-
-                <div class="mt-6 rounded-xl bg-black/40 border border-white/10 p-4">
-                  <div class="flex items-center justify-between">
-                    <span class="font-mono text-[10px] text-slate-500">DEPLOY</span>
-                    <button id="copy-wrangler" class="text-slate-400 hover:text-white transition" aria-label="複製 wrangler deploy"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-                  </div>
-                  <code class="code-block mt-2 block text-blue-300">$ wrangler deploy</code>
-                </div>
-
-                <a href="https://frosty-king-4c81.s111410543.workers.dev/" target="_blank" rel="noopener"
-                   class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white text-slate-900 px-4 py-3 text-xs font-bold hover:bg-slate-100 transition">
-                  開啟線上正式版 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                </a>
-
-                <div class="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                  <div class="font-mono text-[9px] tracking-[0.18em] text-slate-500">REQUEST PATH</div>
-                  <div class="mt-3 flex items-center justify-between gap-1 text-[10px] text-slate-400">
-                    <span>Browser</span>
-                    <i data-lucide="chevron-right" class="w-3 h-3 text-slate-600"></i>
-                    <span>Edge</span>
-                    <i data-lucide="chevron-right" class="w-3 h-3 text-slate-600"></i>
-                    <span class="text-blue-300">Assets</span>
-                  </div>
-                  <div class="mt-4 h-px bg-white/10"></div>
-                  <div class="mt-4 grid grid-cols-3 gap-2 text-center">
-                    <div>
-                      <div class="font-display text-lg font-black text-white">300+</div>
-                      <div class="font-mono text-[8px] tracking-wider text-slate-500 mt-0.5">NODES</div>
-                    </div>
-                    <div>
-                      <div class="font-display text-lg font-black text-white">0</div>
-                      <div class="font-mono text-[8px] tracking-wider text-slate-500 mt-0.5">SERVERS</div>
-                    </div>
-                    <div>
-                      <div class="font-display text-lg font-black text-white">1</div>
-                      <div class="font-mono text-[8px] tracking-wider text-slate-500 mt-0.5">INDEX FILE</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="mt-6">
-                  <div class="rounded-xl border border-white/10 bg-black/40 p-3.5 font-mono text-[9.5px] leading-5">
-                    <div class="text-slate-500">$ wrangler deploy</div>
-                    <div class="text-slate-400">Uploaded 4 files (1.72 MB)</div>
-                    <div class="text-emerald-400">Deployed to production</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-8 grid xl:grid-cols-12 gap-8">
-            <div class="xl:col-span-7 rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-9 shadow-soft">
-              <div class="flex items-end justify-between gap-4">
-                <div>
-                  <div class="kicker">HW9 / LLM-TO-AGENT</div>
-                  <h3 class="mt-2 text-2xl font-bold">從 Raw API 到手刻 Agent Loop</h3>
-                </div>
-                <button data-project="hw9" class="project-link text-sm font-semibold text-accent hover:text-blue-700 transition">詳情 <i data-lucide="arrow-up-right" class="w-4 h-4 inline"></i></button>
-              </div>
-              <p class="mt-2 text-sm text-slate-600 leading-6">五階段互動教材，刻意拆掉框架、手刻底層，理解 LLM 應用的每一個環節。</p>
-
-              <div id="hw9-stepper" class="mt-6 flex flex-wrap gap-2"></div>
-              <div id="hw9-detail" class="mt-5"></div>
-            </div>
-
-            <div class="xl:col-span-5 rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-9 shadow-soft">
-              <div class="flex items-end justify-between gap-4">
-                <div>
-                  <div class="kicker">HW8 / OPEN SOURCE</div>
-                  <h3 class="mt-2 text-2xl font-bold">pyvision-bot</h3>
-                </div>
-                <button data-project="hw8" class="project-link text-sm font-semibold text-accent hover:text-blue-700 transition">詳情 <i data-lucide="arrow-up-right" class="w-4 h-4 inline"></i></button>
-              </div>
-              <p class="mt-2 text-sm text-slate-600 leading-6">正式上架 PyPI 的電腦視覺自動化套件：OpenCV 模板比對、Desktop／ADB 雙模式、ROI/NMS 與擬人化 jitter。</p>
-              <div id="hw8-terminal" class="mt-5"></div>
-              <a href="https://pypi.org/project/pyvision-bot/" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-blue-700 transition">
-                <i data-lucide="package" class="w-4 h-4"></i> PyPI 套件頁面 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 5. STACK ================= -->
-    <section id="stack" data-section="05 / TECH STACK" class="py-24 sm:py-28">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="max-w-3xl reveal">
-          <p class="kicker">05 / TECH STACK & MINDSET</p>
+          <p class="kicker">03 / TECH STACK & MINDSET</p>
           <h2 class="font-display mt-4 text-3xl sm:text-5xl font-black tracking-[-0.04em]">技術棧矩陣與工程心法</h2>
           <p class="mt-4 text-slate-600 leading-7">不是把工具列成清單，而是說明每一層技術為何存在、解決什麼問題。</p>
         </div>
@@ -688,20 +408,20 @@
 
         <div class="mt-14 overflow-hidden rounded-2xl border border-slate-200/80 bg-white py-4">
           <div class="marquee-track flex items-center gap-10 whitespace-nowrap text-[11px] font-mono tracking-[0.2em] text-slate-400 w-max">
-            <span>PYTHON</span><span>·</span><span>TYPESCRIPT</span><span>·</span><span>FASTAPI</span><span>·</span><span>REACT</span><span>·</span><span>THREE.JS</span><span>·</span><span>DOCKER</span><span>·</span><span>GITHUB ACTIONS</span><span>·</span><span>CLOUDFLARE WORKERS</span><span>·</span><span>LEAN 4</span><span>·</span><span>OPENAI / GEMINI / OLLAMA</span><span>·</span>
-            <span>PYTHON</span><span>·</span><span>TYPESCRIPT</span><span>·</span><span>FASTAPI</span><span>·</span><span>REACT</span><span>·</span><span>THREE.JS</span><span>·</span><span>DOCKER</span><span>·</span><span>GITHUB ACTIONS</span><span>·</span><span>CLOUDFLARE WORKERS</span><span>·</span><span>LEAN 4</span><span>·</span><span>OPENAI / GEMINI / OLLAMA</span><span>·</span>
+            <span>PYTHON</span><span>·</span><span>TYPESCRIPT</span><span>·</span><span>FASTAPI</span><span>·</span><span>FLASK</span><span>·</span><span>REACT</span><span>·</span><span>THREE.JS</span><span>·</span><span>DOCKER</span><span>·</span><span>GITHUB ACTIONS</span><span>·</span><span>CLOUDFLARE WORKERS</span><span>·</span><span>LEAN 4</span><span>·</span><span>OPENAI / GEMINI / OLLAMA</span><span>·</span>
+            <span>PYTHON</span><span>·</span><span>TYPESCRIPT</span><span>·</span><span>FASTAPI</span><span>·</span><span>FLASK</span><span>·</span><span>REACT</span><span>·</span><span>THREE.JS</span><span>·</span><span>DOCKER</span><span>·</span><span>GITHUB ACTIONS</span><span>·</span><span>CLOUDFLARE WORKERS</span><span>·</span><span>LEAN 4</span><span>·</span><span>OPENAI / GEMINI / OLLAMA</span><span>·</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= 6. CLOSING ================= -->
-    <section id="closing" data-section="06 / CLOSING" class="relative bg-cloud py-24 sm:py-28 border-t border-slate-200/70">
+    <!-- ================= 4. CLOSING ================= -->
+    <section id="closing" data-section="04 / CLOSING" class="relative bg-cloud py-24 sm:py-28 border-t border-slate-200/70">
       <div class="max-w-7xl mx-auto px-6">
         <div class="max-w-3xl reveal">
-          <p class="kicker">06 / QUICK ACCESS</p>
+          <p class="kicker">04 / QUICK ACCESS</p>
           <h2 class="font-display mt-4 text-3xl sm:text-5xl font-black tracking-[-0.04em]">快速入口</h2>
-          <p class="mt-4 text-slate-600 leading-7">所有成果都在這裡。從原始碼、PyPI 套件到 Cloudflare 線上展示，歡迎現場掃描與指教。</p>
+          <p class="mt-4 text-slate-600 leading-7">所有成果都在這裡。從原始碼、PyPI 套件到 Cloudflare 線上展示，歡迎現場查閱與指教。</p>
         </div>
 
         <div id="footer-links" class="mt-10 grid md:grid-cols-3 gap-4"></div>
@@ -745,32 +465,6 @@
         <div id="lb-counter" class="mt-2 font-mono text-[10px] tracking-[0.2em] text-slate-500"></div>
       </figcaption>
     </figure>
-  </div>
-
-  <!-- ================= PROJECT MODAL ================= -->
-  <div id="project-modal" class="modal hidden-modal fixed inset-0 z-[80] bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6" aria-hidden="true">
-    <div class="modal-card w-full max-w-2xl max-h-[88vh] overflow-hidden rounded-3xl bg-white shadow-2xl flex flex-col">
-      <div class="flex items-start justify-between gap-4 px-6 sm:px-8 pt-6 sm:pt-7">
-        <div>
-          <div id="pm-kicker" class="kicker"></div>
-          <h3 id="pm-title" class="mt-2 font-display text-2xl font-black tracking-[-0.03em]"></h3>
-          <p id="pm-subtitle" class="mt-2 text-sm text-slate-600 leading-6"></p>
-        </div>
-        <button id="pm-close" class="shrink-0 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 grid place-items-center transition" aria-label="關閉詳情"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="px-6 sm:px-8 pb-7 sm:pb-8 mt-5 overflow-y-auto code-scroll">
-        <div id="pm-stack" class="flex flex-wrap gap-2"></div>
-        <div id="pm-highlights" class="mt-6 space-y-3"></div>
-        <div id="pm-command-wrap" class="mt-6">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-mono text-[10px] tracking-[0.16em] text-slate-400">QUICK START</span>
-            <button id="pm-copy" class="text-slate-400 hover:text-ink transition" aria-label="複製指令"><i data-lucide="copy" class="w-4 h-4"></i></button>
-          </div>
-          <pre class="code-block rounded-xl bg-slate-950 text-slate-200 p-4 overflow-auto code-scroll"><code id="pm-command"></code></pre>
-        </div>
-        <div id="pm-link-wrap" class="mt-6"></div>
-      </div>
-    </div>
   </div>
 
   <!-- ================= TOAST ================= -->
