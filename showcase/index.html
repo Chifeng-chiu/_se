@@ -20,15 +20,15 @@
             mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
           },
           colors: {
-            ink: '#0F172A',
-            muted: '#475569',
-            accent: '#2563EB',
-            cloud: '#F5F5F7',
-            mist: '#F8FAFC'
+            ink: '#11161C',
+            muted: '#4B5563',
+            accent: '#234E70',
+            cloud: '#CFD6DD',
+            mist: '#D7DDE3'
           },
           boxShadow: {
-            soft: '0 24px 60px -28px rgba(15, 23, 42, 0.22)',
-            glow: '0 20px 80px -30px rgba(37, 99, 235, 0.45)'
+            soft: '0 24px 60px -28px rgba(15, 23, 42, 0.28)',
+            glow: '0 18px 48px -24px rgba(35, 78, 112, 0.45)'
           }
         }
       }
@@ -38,22 +38,30 @@
 
   <style>
     :root {
-      --ink: #0F172A;
-      --muted: #475569;
-      --accent: #2563EB;
-      --line: rgba(226, 232, 240, 0.85);
+      --ink: #11161C;
+      --muted: #4B5563;
+      --accent: #234E70;
+      --concrete-base: #E2E6EA;
+      --concrete-card: #F3F5F7;
+      --concrete-inset: #E8ECEF;
+      --line: rgba(100, 116, 139, 0.28);
     }
 
     html { scroll-padding-top: 84px; }
     body {
-      background: #FFFFFF;
+      background-color: var(--concrete-base);
+      background-image:
+        radial-gradient(circle at 16% 12%, rgba(255, 255, 255, 0.42), transparent 44%),
+        radial-gradient(circle at 84% 78%, rgba(71, 85, 105, 0.14), transparent 48%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+      background-attachment: fixed;
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
 
-    ::selection { background: rgba(37, 99, 235, 0.16); }
+    ::selection { background: rgba(35, 78, 112, 0.18); }
 
     .font-display { font-family: 'Inter', 'Noto Sans TC', sans-serif; letter-spacing: -0.035em; }
     .kicker {
@@ -61,34 +69,34 @@
       font-size: 11px;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: #64748B;
+      color: #556270;
     }
 
     .glass {
-      background: rgba(255, 255, 255, 0.84);
-      backdrop-filter: saturate(180%) blur(18px);
-      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      background: rgba(226, 230, 234, 0.84);
+      backdrop-filter: saturate(140%) blur(18px);
+      -webkit-backdrop-filter: saturate(140%) blur(18px);
     }
 
     .grid-paper {
       background-image:
-        linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+        linear-gradient(to right, rgba(15, 23, 42, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.06) 1px, transparent 1px);
       background-size: 56px 56px;
-      mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
+      mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 100%);
     }
 
     .blob {
       position: absolute;
       border-radius: 9999px;
-      filter: blur(70px);
+      filter: blur(76px);
       pointer-events: none;
-      opacity: 0.55;
+      opacity: 0.52;
     }
 
     .gradient-text {
-      background: linear-gradient(100deg, #2563EB 0%, #4F46E5 45%, #0EA5E9 100%);
+      background: linear-gradient(100deg, #11161C 0%, #234E70 52%, #526B82 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -140,17 +148,32 @@
     .dock-scroll::-webkit-scrollbar { height: 6px; }
     .dock-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
     .dock-card {
+      background: rgba(243, 245, 247, 0.88);
+      border-color: rgba(100, 116, 139, 0.28);
       transition: all 220ms cubic-bezier(.2,.7,.2,1);
     }
     .dock-card:hover:not(.active) {
       transform: translateY(-2px);
-      border-color: #94A3B8;
-      background: #FFFFFF;
+      border-color: #64748B;
+      background: #F6F8FA;
     }
     .dock-card.active {
-      border-color: #0F172A;
-      box-shadow: 0 0 0 2px #0F172A, 0 14px 28px -16px rgba(15, 23, 42, 0.45);
-      background: #FFFFFF;
+      border-color: #11161C;
+      box-shadow: 0 0 0 2px #11161C, 0 14px 28px -16px rgba(15, 23, 42, 0.45);
+      background: #F8FAFB;
+    }
+
+    /* Cool Raw Concrete Surface Harmonization */
+    #console-stage > article,
+    #stage-nav > button,
+    #stack-grid > div,
+    #mindset-grid > div,
+    #footer-links > a {
+      background-color: var(--concrete-card);
+      border-color: var(--line);
+    }
+    #console-stage .stage-whitepaper {
+      background-color: var(--concrete-card);
     }
 
     @keyframes stageFadeIn {
@@ -218,6 +241,66 @@
       width: 100%; height: 100%; color: #94A3B8; background: #0B1220;
     }
 
+    /* Play / Presentation Mode (In-place fullscreen overlay) */
+    body.play-mode { overflow: hidden; }
+    body.play-mode #console-stage > article {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      border-radius: 0;
+      border: 0;
+      background-color: #E2E6EA;
+      display: flex;
+      flex-direction: column;
+      box-shadow: none;
+    }
+    body.play-mode .stage-enter { animation: none; }
+    body.play-mode .stage-primary-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      background-color: #E2E6EA;
+      background-image:
+        linear-gradient(180deg, rgba(243, 245, 247, 0.72) 0%, rgba(215, 221, 227, 0.85) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    }
+    body.play-mode .stage-primary-grid {
+      margin: auto;
+      max-width: 80rem;
+      width: 100%;
+      align-items: center;
+      border-bottom: 0;
+    }
+    body.play-mode .stage-left-col {
+      border-right: 0;
+      border-bottom: 0;
+      padding: 1.5rem 2rem;
+    }
+    body.play-mode .stage-left-col h3 {
+      font-size: clamp(1.75rem, 2.5vw, 2.35rem);
+      line-height: 1.2;
+    }
+    body.play-mode .stage-left-col .stage-oneliner {
+      font-size: 0.975rem;
+      line-height: 1.7;
+    }
+    body.play-mode .stage-left-col .stage-bullets li {
+      font-size: 0.95rem;
+      line-height: 1.65;
+    }
+    body.play-mode .stage-visual-col {
+      background: transparent;
+      padding: 1.5rem 2rem;
+    }
+    body.play-mode .stage-whitepaper { display: none; }
+    body.play-mode .play-dock-footer {
+      display: flex;
+      background-color: rgba(215, 221, 227, 0.92);
+      border-top-color: rgba(100, 116, 139, 0.3);
+    }
+
     @media print {
       nav, #section-dots, #progress-bar { display: none !important; }
       .reveal { opacity: 1 !important; transform: none !important; }
@@ -225,32 +308,32 @@
   </style>
 </head>
 
-<body class="font-sans bg-white text-ink antialiased">
+<body class="font-sans bg-[#E2E6EA] text-ink antialiased">
 
   <div id="progress-bar" class="fixed top-0 left-0 h-[3px] bg-accent z-[70] transition-[width] duration-150" style="width:0%"></div>
 
   <!-- ================= NAV ================= -->
-  <nav class="glass fixed top-0 inset-x-0 z-[60] border-b border-slate-200/70">
+  <nav class="glass fixed top-0 inset-x-0 z-[60] border-b border-slate-400/30">
     <div class="max-w-7xl mx-auto px-6 h-[68px] flex items-center justify-between gap-6">
       <a href="#hero" class="flex items-center gap-3 group shrink-0">
         <span class="w-9 h-9 rounded-xl bg-ink text-white grid place-items-center shadow-soft">
           <i data-lucide="command" class="w-4 h-4"></i>
         </span>
         <span class="leading-tight">
-          <span class="block font-mono text-[10px] tracking-[0.18em] text-slate-500">CHIFENG ENGINEERING</span>
+          <span class="block font-mono text-[10px] tracking-[0.18em] text-slate-600">CHIFENG ENGINEERING</span>
           <span class="block text-sm font-bold tracking-tight">115-1 現代軟體工程</span>
         </span>
       </a>
 
-      <div class="hidden md:flex items-center gap-1 text-[13px] font-medium text-slate-600">
-        <a href="#hero" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">總覽</a>
-        <a href="#console" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">專案控制台</a>
-        <a href="#stack" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">技術棧與心法</a>
-        <a href="#closing" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 hover:text-ink transition">快速入口</a>
+      <div class="hidden md:flex items-center gap-1 text-[13px] font-medium text-slate-700">
+        <a href="#hero" class="px-3.5 py-2 rounded-lg hover:bg-slate-900/5 hover:text-ink transition">總覽</a>
+        <a href="#console" class="px-3.5 py-2 rounded-lg hover:bg-slate-900/5 hover:text-ink transition">專案控制台</a>
+        <a href="#stack" class="px-3.5 py-2 rounded-lg hover:bg-slate-900/5 hover:text-ink transition">技術棧與心法</a>
+        <a href="#closing" class="px-3.5 py-2 rounded-lg hover:bg-slate-900/5 hover:text-ink transition">快速入口</a>
       </div>
 
       <div class="flex items-center gap-3">
-        <span class="hidden sm:inline-flex items-center gap-2 text-[11px] font-mono tracking-wider text-slate-500 border border-slate-200 rounded-full px-3 py-1.5 bg-white/70">
+        <span class="hidden sm:inline-flex items-center gap-2 text-[11px] font-mono tracking-wider text-slate-600 border border-slate-400/40 rounded-full px-3 py-1.5 bg-[#F3F5F7]/75">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> LIVE REPORT
         </span>
         <a href="https://github.com/Chifeng-chiu/_se" target="_blank" rel="noopener"
@@ -267,15 +350,15 @@
   <main>
     <!-- ================= 1. HERO ================= -->
     <section id="hero" data-section="01 / OPENING" class="relative min-h-[88vh] flex items-center pt-24 pb-16 overflow-hidden">
-      <div class="absolute inset-0 grid-paper opacity-80"></div>
-      <div class="blob w-[520px] h-[520px] bg-blue-200 -top-32 -right-24"></div>
-      <div class="blob w-[420px] h-[420px] bg-indigo-100 bottom-0 -left-24"></div>
-      <div class="blob w-[300px] h-[300px] bg-sky-100 top-1/3 left-1/3 opacity-40"></div>
+      <div class="absolute inset-0 grid-paper opacity-85"></div>
+      <div class="blob w-[520px] h-[520px] bg-slate-300/80 -top-32 -right-24"></div>
+      <div class="blob w-[420px] h-[420px] bg-slate-400/35 bottom-0 -left-24"></div>
+      <div class="blob w-[300px] h-[300px] bg-sky-200/30 top-1/3 left-1/3 opacity-40"></div>
 
       <div class="relative max-w-7xl mx-auto px-6 w-full">
         <div class="grid md:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div class="md:col-span-7 reveal">
-            <div class="inline-flex items-center gap-3 rounded-full border border-slate-200 bg-white/80 px-4 py-2 shadow-sm">
+            <div class="inline-flex items-center gap-3 rounded-full border border-slate-400/35 bg-[#F3F5F7]/85 px-4 py-2 shadow-sm">
               <span class="w-2 h-2 rounded-full bg-accent"></span>
               <span class="font-mono text-[10px] sm:text-[11px] tracking-[0.18em] text-slate-600">CHIFENG ENGINEERING // 115-1 現代軟體工程年度技術報告</span>
             </div>
@@ -285,62 +368,47 @@
               <span class="gradient-text">現代軟體工程技術光譜</span>
             </h1>
 
-            <p class="mt-6 text-[15px] sm:text-lg leading-8 text-slate-600 max-w-2xl">
+            <p class="mt-6 text-[15px] sm:text-lg leading-8 text-slate-700 max-w-2xl">
               國立金門大學 資訊工程學系｜邱祺峰（座號 43）｜指導教師：陳鍾誠。
               收錄 11 個獨立實作模組——橫跨零依賴 CLI、全端校務、桌面 CI、Docker 微服務、測試沙箱、3D 邊緣部署、PyPI 套件、手刻 AI Agent、Lean 4 形式驗證與深偽防禦。
             </p>
 
             <div class="mt-8 flex flex-wrap gap-3">
-              <a href="#console" class="inline-flex items-center justify-center gap-2 rounded-full bg-accent text-white px-7 py-3.5 text-sm font-semibold shadow-glow hover:bg-blue-700 transition">
+              <a href="#console" class="inline-flex items-center justify-center gap-2 rounded-full bg-accent text-white px-7 py-3.5 text-sm font-semibold shadow-glow hover:bg-[#1B3D58] transition">
                 進入專案控制台 <i data-lucide="arrow-down" class="w-4 h-4"></i>
               </a>
               <a href="https://github.com/Chifeng-chiu/_se" target="_blank" rel="noopener"
-                 class="inline-flex items-center justify-center gap-2 rounded-full bg-white border border-slate-200 px-7 py-3.5 text-sm font-semibold hover:border-slate-300 hover:shadow-soft transition">
+                 class="inline-flex items-center justify-center gap-2 rounded-full bg-[#F3F5F7] border border-slate-400/40 px-7 py-3.5 text-sm font-semibold hover:border-slate-500/60 hover:shadow-soft transition">
                 <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg> GitHub 原始碼
               </a>
-            </div>
-
-            <div class="mt-10 grid grid-cols-3 gap-4 max-w-md">
-              <div class="border-l-2 border-accent/30 pl-4">
-                <div class="font-display text-2xl font-black">10</div>
-                <div class="font-mono text-[10px] tracking-wider text-slate-500 mt-1">HOMEWORKS</div>
-              </div>
-              <div class="border-l-2 border-accent/30 pl-4">
-                <div class="font-display text-2xl font-black">1</div>
-                <div class="font-mono text-[10px] tracking-wider text-slate-500 mt-1">FLAGSHIP</div>
-              </div>
-              <div class="border-l-2 border-accent/30 pl-4">
-                <div class="font-display text-2xl font-black">21</div>
-                <div class="font-mono text-[10px] tracking-wider text-slate-500 mt-1">VISUAL ASSETS</div>
-              </div>
             </div>
           </div>
 
           <div class="md:col-span-5 reveal" style="transition-delay:120ms">
             <div class="relative">
-              <div class="absolute -inset-4 bg-gradient-to-tr from-blue-100 via-transparent to-indigo-100 rounded-[2rem] blur-2xl opacity-80"></div>
-              <div class="relative rounded-3xl border border-slate-200/90 bg-white/90 shadow-soft overflow-hidden float-slow">
-                <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200/80">
+              <div class="absolute -inset-4 bg-gradient-to-tr from-slate-300/70 via-transparent to-slate-400/40 rounded-[2rem] blur-2xl opacity-80"></div>
+              <div class="relative rounded-3xl border border-slate-400/35 bg-[#F3F5F7]/92 shadow-soft overflow-hidden float-slow">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-slate-300/70">
                   <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                   </div>
-                  <span class="font-mono text-[10px] tracking-[0.18em] text-slate-400">MISSION CONTROL</span>
+                  <span class="font-mono text-[10px] tracking-[0.18em] text-slate-500">MISSION CONTROL</span>
                 </div>
                 <div class="p-6">
                   <div class="flex items-center justify-between">
                     <div>
-                      <div class="font-mono text-[10px] tracking-[0.18em] text-slate-400">SYSTEM STATUS</div>
+                      <div class="font-mono text-[10px] tracking-[0.18em] text-slate-500">SYSTEM STATUS</div>
                       <div class="mt-1 text-lg font-bold">ALL 11 MODULES OPERATIONAL</div>
                     </div>
-                    <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 px-3 py-1 text-[10px] font-mono">100%</span>
+                    <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-3 py-1 text-[10px] font-mono">100%</span>
                   </div>
 
                   <div class="mt-5 space-y-2" id="hero-signals"></div>
 
-                  <div class="mt-5 rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
-                    <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 tracking-wider">
+                  <div class="mt-5 rounded-2xl bg-[#E7EBEF] border border-slate-300/80 p-4">
+                    <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 tracking-wider">
                       <span>ENGINEERING VELOCITY</span><span>115-1</span>
                     </div>
                     <div class="mt-3 flex items-end gap-1.5 h-12" id="hero-bars"></div>
@@ -354,7 +422,7 @@
     </section>
 
     <!-- ================= 2. SPOTLIGHT CONSOLE (CLEAN STAGE + COLLAPSIBLE README) ================= -->
-    <section id="console" data-section="02 / CONSOLE" class="relative bg-mist py-16 sm:py-20 border-y border-slate-200/70">
+    <section id="console" data-section="02 / CONSOLE" class="relative bg-mist/85 py-16 sm:py-20 border-y border-slate-400/30">
       <div class="max-w-7xl mx-auto px-6">
         <!-- Header + Dock Scroll Controls -->
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal">
@@ -364,13 +432,13 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <span class="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-500 bg-white border border-slate-200/90 rounded-full px-3 py-1.5 shadow-sm">
-              按 <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-ink font-semibold">←</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-ink font-semibold">→</kbd> 切換專案
+            <span class="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-600 bg-[#F3F5F7] border border-slate-400/35 rounded-full px-3 py-1.5 shadow-sm">
+              按 <kbd class="px-1.5 py-0.5 rounded bg-[#E2E6EA] border border-slate-300 text-ink font-semibold">←</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-[#E2E6EA] border border-slate-300 text-ink font-semibold">→</kbd> 切換專案
             </span>
-            <button type="button" id="dock-scroll-left" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-600 grid place-items-center shadow-sm transition" aria-label="向左滑動縮圖列">
+            <button type="button" id="dock-scroll-left" class="w-9 h-9 rounded-xl bg-[#F3F5F7] border border-slate-400/35 hover:border-slate-500 text-slate-700 grid place-items-center shadow-sm transition" aria-label="向左滑動縮圖列">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
-            <button type="button" id="dock-scroll-right" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-600 grid place-items-center shadow-sm transition" aria-label="向右滑動縮圖列">
+            <button type="button" id="dock-scroll-right" class="w-9 h-9 rounded-xl bg-[#F3F5F7] border border-slate-400/35 hover:border-slate-500 text-slate-700 grid place-items-center shadow-sm transition" aria-label="向右滑動縮圖列">
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
           </div>
@@ -401,13 +469,13 @@
         <div class="mt-16">
           <div class="flex items-center gap-4">
             <div class="kicker">ENGINEERING MINDSET</div>
-            <div class="h-px flex-1 bg-slate-200"></div>
+            <div class="h-px flex-1 bg-slate-400/35"></div>
           </div>
           <div id="mindset-grid" class="mt-6 grid lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <div class="mt-14 overflow-hidden rounded-2xl border border-slate-200/80 bg-white py-4">
-          <div class="marquee-track flex items-center gap-10 whitespace-nowrap text-[11px] font-mono tracking-[0.2em] text-slate-400 w-max">
+        <div class="mt-14 overflow-hidden rounded-2xl border border-slate-400/30 bg-[#F3F5F7]/90 py-4">
+          <div class="marquee-track flex items-center gap-10 whitespace-nowrap text-[11px] font-mono tracking-[0.2em] text-slate-500 w-max">
             <span>PYTHON</span><span>·</span><span>TYPESCRIPT</span><span>·</span><span>FASTAPI</span><span>·</span><span>FLASK</span><span>·</span><span>REACT</span><span>·</span><span>THREE.JS</span><span>·</span><span>DOCKER</span><span>·</span><span>GITHUB ACTIONS</span><span>·</span><span>CLOUDFLARE WORKERS</span><span>·</span><span>LEAN 4</span><span>·</span><span>OPENAI / GEMINI / OLLAMA</span><span>·</span>
             <span>PYTHON</span><span>·</span><span>TYPESCRIPT</span><span>·</span><span>FASTAPI</span><span>·</span><span>FLASK</span><span>·</span><span>REACT</span><span>·</span><span>THREE.JS</span><span>·</span><span>DOCKER</span><span>·</span><span>GITHUB ACTIONS</span><span>·</span><span>CLOUDFLARE WORKERS</span><span>·</span><span>LEAN 4</span><span>·</span><span>OPENAI / GEMINI / OLLAMA</span><span>·</span>
           </div>
@@ -416,19 +484,19 @@
     </section>
 
     <!-- ================= 4. CLOSING ================= -->
-    <section id="closing" data-section="04 / CLOSING" class="relative bg-cloud py-24 sm:py-28 border-t border-slate-200/70">
+    <section id="closing" data-section="04 / CLOSING" class="relative bg-cloud/85 py-24 sm:py-28 border-t border-slate-400/30">
       <div class="max-w-7xl mx-auto px-6">
         <div class="max-w-3xl reveal">
           <p class="kicker">04 / QUICK ACCESS</p>
           <h2 class="font-display mt-4 text-3xl sm:text-5xl font-black tracking-[-0.04em]">快速入口</h2>
-          <p class="mt-4 text-slate-600 leading-7">所有成果都在這裡。從原始碼、PyPI 套件到 Cloudflare 線上展示，歡迎現場查閱與指教。</p>
+          <p class="mt-4 text-slate-700 leading-7">所有成果都在這裡。從原始碼、PyPI 套件到 Cloudflare 線上展示，歡迎現場查閱與指教。</p>
         </div>
 
         <div id="footer-links" class="mt-10 grid md:grid-cols-3 gap-4"></div>
 
         <div class="mt-14 rounded-3xl bg-ink text-white p-8 sm:p-12 relative overflow-hidden">
-          <div class="absolute -right-20 -top-24 w-80 h-80 rounded-full bg-blue-600/20 blur-3xl"></div>
-          <div class="absolute -left-20 -bottom-24 w-80 h-80 rounded-full bg-indigo-500/15 blur-3xl"></div>
+          <div class="absolute -right-20 -top-24 w-80 h-80 rounded-full bg-sky-500/15 blur-3xl"></div>
+          <div class="absolute -left-20 -bottom-24 w-80 h-80 rounded-full bg-slate-400/15 blur-3xl"></div>
           <div class="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
             <div>
               <div class="font-mono text-[10px] tracking-[0.2em] text-slate-400">THANK YOU FOR WATCHING</div>
@@ -443,7 +511,7 @@
           </div>
         </div>
 
-        <footer class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400 font-mono tracking-wider">
+        <footer class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-600 font-mono tracking-wider">
           <span>© 2026 CHIFENG ENGINEERING · 115-1 SOFTWARE ENGINEERING</span>
           <span>DESIGNED FOR STAGE PRESENTATION · ZERO BUILD</span>
         </footer>

@@ -115,6 +115,172 @@
   /* ================= HORIZONTAL THUMBNAIL DOCK (STYLE 3) ================= */
   let activeIndex = 0;
 
+  /* ================= PLAY / PRESENTATION MODE ================= */
+  const AUTOPLAY_DURATION_MS = 8000;
+  let playMode = false;
+  let autoPlay = false;
+  let autoPlayElapsed = 0;
+  let autoPlayLastTick = 0;
+  let autoPlayRafId = null;
+  let visualHovered = false;
+  let lastAutoPlayUiKey = '';
+
+  function isAutoPlayPaused() {
+    if (lightboxState.open) return true;
+    if (visualHovered) return true;
+    if ($('#stage-visual-host iframe')) return true;
+    return false;
+  }
+
+  function stopAutoPlayLoop() {
+    if (autoPlayRafId !== null) {
+      cancelAnimationFrame(autoPlayRafId);
+      autoPlayRafId = null;
+    }
+    autoPlayLastTick = 0;
+  }
+
+  function resetAutoPlayProgress() {
+    autoPlayElapsed = 0;
+    autoPlayLastTick = performance.now();
+    const bar = $('#autoplay-progress-bar');
+    if (bar) bar.style.width = '0%';
+  }
+
+  function updateAutoPlayButtonState(pausedOverride) {
+    const btn = $('#toggle-autoplay-btn');
+    if (!btn) return;
+    const paused = typeof pausedOverride === 'boolean' ? pausedOverride : isAutoPlayPaused();
+    const uiKey = `${playMode}|${autoPlay}|${paused}`;
+    if (uiKey === lastAutoPlayUiKey) return;
+    lastAutoPlayUiKey = uiKey;
+
+    let cls = 'bg-white border-slate-200 text-slate-700 hover:border-slate-300';
+    let iconName = 'play-circle';
+    let label = '自動輪播';
+
+    if (autoPlay && paused) {
+      cls = 'bg-amber-50 border-amber-200 text-amber-800';
+      iconName = 'pause-circle';
+      label = '已暫停輪播';
+    } else if (autoPlay) {
+      cls = 'bg-blue-600 border-blue-600 text-white shadow-sm';
+      iconName = 'pause';
+      label = '自動輪播中';
+    }
+
+    btn.className = `${playMode ? 'inline-flex' : 'hidden'} items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11.5px] font-semibold transition ${cls}`;
+    btn.innerHTML = `${icon(iconName, 'w-3.5 h-3.5')}<span>${label}</span>`;
+    refreshIcons();
+  }
+
+  function autoPlayTick(now) {
+    if (!playMode || !autoPlay) {
+      stopAutoPlayLoop();
+      return;
+    }
+
+    if (!autoPlayLastTick) autoPlayLastTick = now;
+    const dt = Math.min(now - autoPlayLastTick, 250);
+    autoPlayLastTick = now;
+
+    const paused = isAutoPlayPaused();
+    updateAutoPlayButtonState(paused);
+
+    if (!paused) {
+      autoPlayElapsed += dt;
+      const pct = Math.min(100, (autoPlayElapsed / AUTOPLAY_DURATION_MS) * 100);
+      const bar = $('#autoplay-progress-bar');
+      if (bar) bar.style.width = `${pct.toFixed(2)}%`;
+
+      if (autoPlayElapsed >= AUTOPLAY_DURATION_MS) {
+        autoPlayElapsed = 0;
+        selectModule(activeIndex + 1, { updateHash: true, scrollToConsole: false, centerDock: true });
+        autoPlayLastTick = performance.now();
+      }
+    }
+
+    autoPlayRafId = requestAnimationFrame(autoPlayTick);
+  }
+
+  function syncPlayModeUI() {
+    const enterBtn = $('#enter-play-btn');
+    const exitBtn = $('#exit-play-btn');
+    const track = $('#autoplay-progress-track');
+    const bar = $('#autoplay-progress-bar');
+
+    if (enterBtn) {
+      enterBtn.classList.toggle('hidden', playMode);
+      enterBtn.classList.toggle('inline-flex', !playMode);
+    }
+    if (exitBtn) {
+      exitBtn.classList.toggle('hidden', !playMode);
+      exitBtn.classList.toggle('inline-flex', playMode);
+    }
+    if (track) {
+      track.classList.toggle('hidden', !(playMode && autoPlay));
+    }
+    if (bar && !(playMode && autoPlay)) {
+      bar.style.width = '0%';
+    }
+
+    lastAutoPlayUiKey = '';
+    updateAutoPlayButtonState();
+  }
+
+  function enterPlayMode() {
+    if (playMode) return;
+    playMode = true;
+    document.body.classList.add('play-mode');
+    syncPlayModeUI();
+
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+
+    try {
+      const req = document.documentElement.requestFullscreen;
+      if (typeof req === 'function' && !document.fullscreenElement) {
+        const res = req.call(document.documentElement);
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function exitPlayMode() {
+    if (!playMode) return;
+    playMode = false;
+    autoPlay = false;
+    stopAutoPlayLoop();
+    autoPlayElapsed = 0;
+    visualHovered = false;
+    document.body.classList.remove('play-mode');
+    syncPlayModeUI();
+
+    try {
+      if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+        const res = document.exitFullscreen();
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function toggleAutoPlay() {
+    if (!playMode) return;
+    autoPlay = !autoPlay;
+    if (autoPlay) {
+      resetAutoPlayProgress();
+      syncPlayModeUI();
+      if (autoPlayRafId === null) {
+        autoPlayRafId = requestAnimationFrame(autoPlayTick);
+      }
+    } else {
+      stopAutoPlayLoop();
+      autoPlayElapsed = 0;
+      syncPlayModeUI();
+    }
+  }
+
   const dockSnippets = {
     hw1: '$ python my_curl.py',
     hw4: '$ gh pr merge 1',
@@ -207,6 +373,9 @@
     activeIndex = ((index % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
 
     const proj = PROJECTS[activeIndex];
+    if (playMode && autoPlay) {
+      resetAutoPlayProgress();
+    }
     renderDock(Boolean(options.centerDock));
     renderStage(proj, activeIndex);
     renderStageNav(activeIndex);
@@ -219,7 +388,7 @@
       }
     }
 
-    if (options.scrollToConsole) {
+    if (options.scrollToConsole && !playMode) {
       const consoleSec = $('#console');
       if (consoleSec) consoleSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -237,7 +406,7 @@
     host.innerHTML = `
       <article class="stage-enter rounded-3xl border border-slate-200/90 bg-white shadow-soft overflow-hidden">
         <!-- Top Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-3 border-b border-slate-200/80 bg-slate-50/70">
+        <div class="relative shrink-0 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-3 border-b border-slate-200/80 bg-slate-50/70">
           <div class="flex items-center gap-3 min-w-0">
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
@@ -250,91 +419,115 @@
           </div>
 
           <div class="flex items-center gap-2">
+            <button type="button" id="enter-play-btn"
+                    class="${playMode ? 'hidden' : 'inline-flex'} items-center gap-1.5 rounded-lg bg-ink hover:bg-slate-800 text-white px-3 py-1.5 text-[11.5px] font-semibold shadow-sm transition"
+                    title="進入播放模式（快捷鍵 P）">
+              ${icon('play', 'w-3.5 h-3.5 fill-current')}
+              <span>播放模式</span>
+            </button>
+            <button type="button" id="toggle-autoplay-btn"
+                    class="${playMode ? 'inline-flex' : 'hidden'} items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11.5px] font-semibold transition bg-white border-slate-200 text-slate-700 hover:border-slate-300"
+                    title="切換自動輪播（快捷鍵 Space）">
+              ${icon('play-circle', 'w-3.5 h-3.5')}
+              <span>自動輪播</span>
+            </button>
             <button type="button" data-stage-step="-1" class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:border-slate-300 text-slate-600 grid place-items-center transition" aria-label="上一個專案">
               ${icon('chevron-left', 'w-4 h-4')}
             </button>
             <button type="button" data-stage-step="1" class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:border-slate-300 text-slate-600 grid place-items-center transition" aria-label="下一個專案">
               ${icon('chevron-right', 'w-4 h-4')}
             </button>
+            <button type="button" id="exit-play-btn"
+                    class="${playMode ? 'inline-flex' : 'hidden'} items-center gap-1.5 rounded-lg bg-ink hover:bg-slate-800 text-white px-3 py-1.5 text-[11.5px] font-semibold transition"
+                    title="退出播放模式（快捷鍵 Esc）">
+              ${icon('x', 'w-3.5 h-3.5')}
+              <span>退出播放 <span class="font-mono text-[10px] text-slate-400">(Esc)</span></span>
+            </button>
+          </div>
+
+          <div id="autoplay-progress-track" class="${playMode && autoPlay ? '' : 'hidden'} absolute left-0 right-0 bottom-0 h-[2px] bg-slate-200/70 overflow-hidden pointer-events-none">
+            <div id="autoplay-progress-bar" class="h-full bg-accent" style="width:0%"></div>
           </div>
         </div>
 
         <!-- Primary Stage: Side-by-side at md (768px+) so projector & laptop never stack awkwardly -->
-        <div class="grid md:grid-cols-12 border-b border-slate-200/80">
-          <!-- Left: Crisp Presentation Points -->
-          <div class="md:col-span-5 p-6 sm:p-7 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-200/80">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center rounded-full bg-blue-50 border border-blue-100 text-blue-700 px-3 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em]">
-                  ${esc(badgeCode)}
-                </span>
-                <span class="inline-flex items-center rounded-full bg-slate-100 text-slate-600 px-2.5 py-0.5 font-mono text-[10px]">
-                  ${esc(proj.stageTag || proj.categoryTag)}
-                </span>
+        <div class="stage-primary-wrap">
+          <div class="stage-primary-grid grid md:grid-cols-12 border-b border-slate-200/80">
+            <!-- Left: Crisp Presentation Points -->
+            <div class="stage-left-col md:col-span-5 p-6 sm:p-7 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-200/80">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center rounded-full bg-blue-50 border border-blue-100 text-blue-700 px-3 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em]">
+                    ${esc(badgeCode)}
+                  </span>
+                  <span class="inline-flex items-center rounded-full bg-slate-100 text-slate-600 px-2.5 py-0.5 font-mono text-[10px]">
+                    ${esc(proj.stageTag || proj.categoryTag)}
+                  </span>
+                </div>
+
+                <h3 class="font-display mt-3.5 text-2xl sm:text-[1.75rem] font-black tracking-[-0.03em] leading-snug text-ink">
+                  ${esc(proj.shortTitle || proj.shortName)}
+                </h3>
+                <p class="mt-1 font-mono text-[11px] text-slate-400 leading-5">${esc(proj.fullTitle)}</p>
+
+                <p class="stage-oneliner mt-2.5 text-[14px] leading-6 text-slate-600">
+                  ${esc(proj.oneLiner)}
+                </p>
+
+                <!-- 3 Punchy Stage Bullets -->
+                ${(proj.slideBullets && proj.slideBullets.length) ? `
+                  <ul class="stage-bullets mt-4 space-y-2.5 border-t border-slate-100 pt-4">
+                    ${proj.slideBullets.map((b) => `
+                      <li class="flex items-start gap-2.5 text-[13.5px] leading-6 text-slate-800 font-medium">
+                        <span class="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 border border-blue-100 text-accent">
+                          ${icon('check', 'w-3 h-3')}
+                        </span>
+                        <span>${esc(b)}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                ` : ''}
               </div>
 
-              <h3 class="font-display mt-3.5 text-2xl sm:text-[1.75rem] font-black tracking-[-0.03em] leading-snug text-ink">
-                ${esc(proj.shortTitle || proj.shortName)}
-              </h3>
-              <p class="mt-1 font-mono text-[11px] text-slate-400 leading-5">${esc(proj.fullTitle)}</p>
-
-              <p class="mt-2.5 text-[14px] leading-6 text-slate-600">
-                ${esc(proj.oneLiner)}
-              </p>
-
-              <!-- 3 Punchy Stage Bullets -->
-              ${(proj.slideBullets && proj.slideBullets.length) ? `
-                <ul class="mt-4 space-y-2.5 border-t border-slate-100 pt-4">
-                  ${proj.slideBullets.map((b) => `
-                    <li class="flex items-start gap-2.5 text-[13.5px] leading-6 text-slate-800 font-medium">
-                      <span class="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 border border-blue-100 text-accent">
-                        ${icon('check', 'w-3 h-3')}
-                      </span>
-                      <span>${esc(b)}</span>
-                    </li>
+              <div class="mt-5 pt-4 border-t border-slate-100">
+                <div class="flex flex-wrap gap-1.5 mb-4">
+                  ${(proj.techTags || []).map((tag) => `
+                    <span class="rounded-md bg-slate-50 border border-slate-200/90 px-2 py-0.5 font-mono text-[10px] text-slate-600">${esc(tag)}</span>
                   `).join('')}
-                </ul>
-              ` : ''}
-            </div>
+                </div>
 
-            <div class="mt-5 pt-4 border-t border-slate-100">
-              <div class="flex flex-wrap gap-1.5 mb-4">
-                ${(proj.techTags || []).map((tag) => `
-                  <span class="rounded-md bg-slate-50 border border-slate-200/90 px-2 py-0.5 font-mono text-[10px] text-slate-600">${esc(tag)}</span>
-                `).join('')}
-              </div>
-
-              <div class="flex flex-wrap gap-2">
-                ${proj.liveUrl ? `
-                  <a href="${esc(proj.liveUrl)}" target="_blank" rel="noopener"
-                     class="inline-flex items-center gap-1.5 rounded-full bg-accent text-white px-3.5 py-2 text-xs font-semibold hover:bg-blue-700 transition shadow-sm">
-                    ${icon('external-link', 'w-3.5 h-3.5')} ${proj.id === 'hw8' ? 'PyPI 套件' : '線上展示'}
-                  </a>
-                ` : ''}
-                ${proj.githubDirUrl ? `
-                  <a href="${esc(proj.githubDirUrl)}" target="_blank" rel="noopener"
-                     class="inline-flex items-center gap-1.5 rounded-full bg-ink text-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-800 transition">
-                    ${icon('github', 'w-3.5 h-3.5')} 原始碼
-                  </a>
-                ` : ''}
-                ${proj.githubReadmeUrl ? `
-                  <a href="${esc(proj.githubReadmeUrl)}" target="_blank" rel="noopener"
-                     class="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 text-slate-700 px-3.5 py-2 text-xs font-semibold hover:border-slate-300 transition">
-                    ${icon('book-open', 'w-3.5 h-3.5')} README
-                  </a>
-                ` : ''}
+                <div class="flex flex-wrap gap-2">
+                  ${proj.liveUrl ? `
+                    <a href="${esc(proj.liveUrl)}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-1.5 rounded-full bg-accent text-white px-3.5 py-2 text-xs font-semibold hover:bg-blue-700 transition shadow-sm">
+                      ${icon('external-link', 'w-3.5 h-3.5')} ${proj.id === 'hw8' ? 'PyPI 套件' : '線上展示'}
+                    </a>
+                  ` : ''}
+                  ${proj.githubDirUrl ? `
+                    <a href="${esc(proj.githubDirUrl)}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-1.5 rounded-full bg-ink text-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-800 transition">
+                      ${icon('github', 'w-3.5 h-3.5')} 原始碼
+                    </a>
+                  ` : ''}
+                  ${proj.githubReadmeUrl ? `
+                    <a href="${esc(proj.githubReadmeUrl)}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 text-slate-700 px-3.5 py-2 text-xs font-semibold hover:border-slate-300 transition">
+                      ${icon('book-open', 'w-3.5 h-3.5')} README
+                    </a>
+                  ` : ''}
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- Right: Big Visual / Interactive Focus -->
-          <div class="md:col-span-7 p-5 sm:p-7 bg-slate-50/55 flex flex-col justify-center">
-            <div id="stage-visual-host"></div>
+            <!-- Right: Big Visual / Interactive Focus -->
+            <div class="stage-visual-col md:col-span-7 p-5 sm:p-7 bg-slate-50/55 flex flex-col justify-center">
+              <div id="stage-visual-host"></div>
+            </div>
           </div>
         </div>
 
-        <!-- Lower Technical Whitepaper (Always Expanded) -->
-        <div class="p-6 sm:p-7 space-y-6 bg-white">
+        <!-- Lower Technical Whitepaper (Always Expanded in Normal Mode; Hidden in Play Mode) -->
+        <div class="stage-whitepaper p-6 sm:p-7 space-y-6 bg-white">
           <div class="grid lg:grid-cols-12 gap-6">
             <div class="lg:col-span-6 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5">
               <div class="kicker">BACKGROUND & GOAL</div>
@@ -370,8 +563,60 @@
           ${renderArchitectureHtml(proj.architectureSection)}
           ${renderQuickStartHtml(proj.quickStart)}
         </div>
+
+        <!-- Play Mode Minimal Bottom Progress Pill Bar -->
+        <div id="play-dock-footer" class="play-dock-footer hidden shrink-0 items-center justify-between gap-4 px-5 sm:px-7 py-3 border-t border-slate-200/80 bg-slate-50/90">
+          <div class="flex items-center gap-1.5 overflow-x-auto light-scroll py-0.5">
+            ${PROJECTS.map((p, idx) => {
+              const pillLabel = p.id === 'deepshield' ? 'DeepShield' : p.code;
+              const isAct = idx === index;
+              return `
+                <button type="button" data-play-jump="${idx}"
+                        class="shrink-0 rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition ${isAct ? 'bg-ink text-white shadow-sm' : 'bg-white border border-slate-200/90 text-slate-500 hover:border-slate-300 hover:text-ink'}"
+                        aria-current="${isAct ? 'page' : 'false'}">
+                  ${esc(pillLabel)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="hidden lg:flex items-center gap-3 font-mono text-[10px] text-slate-400 shrink-0">
+            <span>← / → 切換</span>
+            <span>·</span>
+            <span>Space 輪播</span>
+            <span>·</span>
+            <span>Esc 退出</span>
+          </div>
+        </div>
       </article>
     `;
+
+    $('#enter-play-btn', host)?.addEventListener('click', enterPlayMode);
+    $('#exit-play-btn', host)?.addEventListener('click', exitPlayMode);
+    $('#toggle-autoplay-btn', host)?.addEventListener('click', toggleAutoPlay);
+
+    $$('[data-play-jump]', host).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = Number(btn.dataset.playJump);
+        if (!Number.isNaN(next) && next !== activeIndex) {
+          selectModule(next, { updateHash: true, scrollToConsole: false, centerDock: true });
+        }
+      });
+    });
+
+    const visualCol = $('.stage-visual-col', host);
+    if (visualCol) {
+      visualHovered = visualCol.matches(':hover');
+      visualCol.addEventListener('mouseenter', () => {
+        visualHovered = true;
+        if (playMode && autoPlay) updateAutoPlayButtonState(true);
+      });
+      visualCol.addEventListener('mouseleave', () => {
+        visualHovered = false;
+        if (playMode && autoPlay) updateAutoPlayButtonState();
+      });
+    } else {
+      visualHovered = false;
+    }
 
     $$('[data-stage-step]', host).forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -388,6 +633,7 @@
     });
 
     mountVisualPanel($('#stage-visual-host', host), proj);
+    syncPlayModeUI();
     refreshIcons();
   }
 
@@ -1407,6 +1653,7 @@
     box.classList.remove('hidden-lb');
     box.setAttribute('aria-hidden', 'false');
     document.body.classList.add('lightbox-open');
+    if (playMode && autoPlay) updateAutoPlayButtonState(true);
     refreshIcons();
   }
 
@@ -1431,6 +1678,7 @@
     box.classList.add('hidden-lb');
     box.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('lightbox-open');
+    if (playMode && autoPlay) updateAutoPlayButtonState();
   }
 
   function moveLightbox(delta) {
@@ -1522,12 +1770,31 @@
     document.addEventListener('keydown', (event) => {
       const key = event.key;
       const active = document.activeElement;
-      if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) return;
+      if (active && (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable)) return;
 
       if (lightboxState.open) {
         if (key === 'Escape') { event.preventDefault(); closeLightbox(); }
         else if (key === 'ArrowLeft') { event.preventDefault(); moveLightbox(-1); }
         else if (key === 'ArrowRight') { event.preventDefault(); moveLightbox(1); }
+        return;
+      }
+
+      if (key === 'Escape' && playMode) {
+        event.preventDefault();
+        exitPlayMode();
+        return;
+      }
+
+      if ((key === ' ' || event.code === 'Space') && playMode) {
+        event.preventDefault();
+        toggleAutoPlay();
+        return;
+      }
+
+      if ((key === 'p' || key === 'P') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        if (playMode) exitPlayMode();
+        else enterPlayMode();
         return;
       }
 
@@ -1541,6 +1808,8 @@
         selectModule(activeIndex + 1, { updateHash: true, scrollToConsole: false, centerDock: true });
         return;
       }
+
+      if (playMode) return;
 
       if (key === 'PageDown') {
         event.preventDefault();
