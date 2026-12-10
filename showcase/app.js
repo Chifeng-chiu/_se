@@ -236,9 +236,9 @@
       const head = isHttpVerb ? `${cells[0]} ${cells[1]}` : cells[0];
       const tail = (isHttpVerb ? cells.slice(2) : cells.slice(1)).join(' · ');
       return `
-        <div class="play-detail-item px-3 py-2.5">
-          <div class="font-mono text-[13.5px] font-semibold text-ink leading-[1.6] break-words">${esc(head)}</div>
-          ${tail ? `<p class="mt-1 text-[13.5px] leading-[1.72] text-slate-700">${esc(tail)}</p>` : ''}
+        <div class="play-detail-item px-3.5 py-2.5">
+          <div class="font-mono text-[14px] font-semibold text-ink leading-[1.6] break-words">${esc(head)}</div>
+          ${tail ? `<p class="mt-1 text-[14px] leading-[1.75] text-slate-700">${esc(tail)}</p>` : ''}
         </div>
       `;
     }).filter(Boolean).join('');
@@ -254,17 +254,17 @@
 
     if (overviewItems.length) {
       cards.push(`
-        <div class="play-detail-card p-4 flex flex-col min-w-0">
+        <div class="play-detail-card p-4 sm:p-5 flex flex-col min-w-0">
           <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[#C8CED4]">
             <div>
               <div class="font-mono text-[11px] tracking-[0.16em] text-slate-500">BACKGROUND & GOAL</div>
-              <h4 class="mt-1 text-[15px] font-bold text-ink flex items-center gap-1.5">
+              <h4 class="mt-1 text-[15.5px] font-bold text-ink flex items-center gap-1.5">
                 ${icon('file-text', 'w-4 h-4 text-accent shrink-0')}
                 <span>專案背景與設計目標</span>
               </h4>
             </div>
           </div>
-          <div class="mt-3 space-y-2.5 text-[14.5px] leading-[1.75] text-slate-700 max-h-[260px] overflow-y-auto light-scroll pr-1">
+          <div class="mt-3 space-y-3 text-[15px] leading-[1.75] text-slate-700 max-h-[300px] overflow-y-auto light-scroll pr-1.5">
             ${overviewItems.map((p) => `<p>${esc(p)}</p>`).join('')}
           </div>
         </div>
@@ -277,29 +277,29 @@
 
     if (highlightItems.length) {
       cards.push(`
-        <div class="play-detail-card p-4 flex flex-col min-w-0">
+        <div class="play-detail-card p-4 sm:p-5 flex flex-col min-w-0">
           <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[#C8CED4]">
             <div>
               <div class="font-mono text-[11px] tracking-[0.16em] text-slate-500">ENGINEERING HIGHLIGHTS</div>
-              <h4 class="mt-1 text-[15px] font-bold text-ink flex items-center gap-1.5">
+              <h4 class="mt-1 text-[15.5px] font-bold text-ink flex items-center gap-1.5">
                 ${icon('shield-check', 'w-4 h-4 text-accent shrink-0')}
                 <span>工程亮點與防呆設計</span>
               </h4>
             </div>
           </div>
-          <div class="mt-3 space-y-2.5 max-h-[260px] overflow-y-auto light-scroll pr-1">
+          <div class="mt-3 space-y-2.5 max-h-[300px] overflow-y-auto light-scroll pr-1.5">
             ${highlightItems.map((hl) => {
               const titleText = String(hl.title ?? '').trim();
               const detailText = String(hl.detail ?? '').trim();
               return `
-                <div class="play-detail-item px-3 py-2.5">
+                <div class="play-detail-item px-3.5 py-2.5">
                   ${titleText ? `
-                    <div class="text-[14px] font-bold text-ink leading-[1.6] flex items-center gap-2">
+                    <div class="text-[14.5px] font-bold text-ink leading-[1.6] flex items-center gap-2">
                       <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>
                       <span>${esc(titleText)}</span>
                     </div>
                   ` : ''}
-                  ${detailText ? `<p class="mt-1 text-[13.5px] leading-[1.72] text-slate-700">${esc(detailText)}</p>` : ''}
+                  ${detailText ? `<p class="mt-1 text-[14px] leading-[1.75] text-slate-700">${esc(detailText)}</p>` : ''}
                 </div>
               `;
             }).join('')}
@@ -322,13 +322,13 @@
         const parts = [];
         if (primaryHtml) {
           parts.push(`
-            ${primaryTitle ? `<div class="font-mono text-[12px] font-semibold text-slate-600 mb-2">${esc(primaryTitle)}</div>` : ''}
+            ${primaryTitle ? `<div class="font-mono text-[12.5px] font-semibold text-slate-600 mb-2">${esc(primaryTitle)}</div>` : ''}
             <div class="space-y-2">${primaryHtml}</div>
           `);
         }
         if (secondaryHtml) {
           parts.push(`
-            ${secondaryTitle ? `<div class="font-mono text-[12px] font-semibold text-slate-600 mt-3 mb-2">${esc(secondaryTitle)}</div>` : ''}
+            ${secondaryTitle ? `<div class="font-mono text-[12.5px] font-semibold text-slate-600 mt-3 mb-2">${esc(secondaryTitle)}</div>` : ''}
             <div class="space-y-2">${secondaryHtml}</div>
           `);
         }
@@ -340,18 +340,18 @@
 
       if (archDesc || rowsHtml) {
         cards.push(`
-          <div class="play-detail-card p-4 flex flex-col min-w-0">
+          <div class="play-detail-card p-4 sm:p-5 flex flex-col min-w-0">
             <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[#C8CED4]">
               <div>
                 <div class="font-mono text-[11px] tracking-[0.16em] text-slate-500">ARCHITECTURE & MODULES</div>
-                <h4 class="mt-1 text-[15px] font-bold text-ink flex items-center gap-1.5">
+                <h4 class="mt-1 text-[15.5px] font-bold text-ink flex items-center gap-1.5">
                   ${icon('layers', 'w-4 h-4 text-accent shrink-0')}
                   <span>${esc(archTitle || '核心模組與功能職責')}</span>
                 </h4>
               </div>
             </div>
-            <div class="mt-3 space-y-2.5 max-h-[260px] overflow-y-auto light-scroll pr-1">
-              ${archDesc ? `<p class="text-[14px] leading-[1.72] text-slate-700">${esc(archDesc)}</p>` : ''}
+            <div class="mt-3 space-y-2.5 max-h-[300px] overflow-y-auto light-scroll pr-1.5">
+              ${archDesc ? `<p class="text-[14.5px] leading-[1.75] text-slate-700">${esc(archDesc)}</p>` : ''}
               ${rowsHtml}
             </div>
           </div>

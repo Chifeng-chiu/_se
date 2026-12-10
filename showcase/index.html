@@ -268,8 +268,9 @@
     }
     body.play-mode .stage-play-inner {
       margin: auto;
-      max-width: 80rem;
-      width: 100%;
+      width: 92vw;
+      max-width: 1520px;
+      padding: 1.25rem 0 1.5rem;
     }
     body.play-mode .stage-primary-grid {
       width: 100%;
@@ -277,8 +278,8 @@
       border-bottom: 0;
     }
     body.play-mode .play-detail-panel {
-      margin: 0 2rem 1.5rem;
-      padding: 1rem 1.25rem;
+      margin: 1.25rem 0 0;
+      padding: 1.25rem 1.5rem;
       background-color: #DCE0E4;
       border: 1px solid #C2C8CE;
       border-radius: 6px;
@@ -293,32 +294,45 @@
       border: 1px solid #C2C8CE;
       border-radius: 6px;
     }
-    @media (max-width: 640px) {
-      body.play-mode .play-detail-panel {
-        margin: 0 1rem 1.25rem;
-        padding: 0.875rem;
-      }
-    }
     body.play-mode .stage-left-col {
       border-right: 0;
       border-bottom: 0;
-      padding: 1.5rem 2rem;
+      padding: 1rem 2rem 1rem 0;
     }
     body.play-mode .stage-left-col h3 {
-      font-size: clamp(1.75rem, 2.5vw, 2.35rem);
-      line-height: 1.2;
+      font-size: clamp(2rem, 2.75vw, 2.6rem);
+      line-height: 1.18;
     }
     body.play-mode .stage-left-col .stage-oneliner {
-      font-size: 0.975rem;
-      line-height: 1.7;
+      font-size: 1.0625rem;
+      line-height: 1.75;
     }
     body.play-mode .stage-left-col .stage-bullets li {
-      font-size: 0.95rem;
-      line-height: 1.65;
+      font-size: 1rem;
+      line-height: 1.7;
     }
     body.play-mode .stage-visual-col {
       background: transparent;
-      padding: 1.5rem 2rem;
+      padding: 1rem 0 1rem 1.25rem;
+    }
+    body.play-mode .stage-visual-col .code-block {
+      max-height: 460px;
+      font-size: 13.5px;
+      line-height: 1.75;
+    }
+    @media (max-width: 767px) {
+      body.play-mode .stage-play-inner {
+        width: 94vw;
+        padding: 1rem 0 1.25rem;
+      }
+      body.play-mode .stage-left-col,
+      body.play-mode .stage-visual-col {
+        padding: 0.75rem 0;
+      }
+      body.play-mode .play-detail-panel {
+        margin: 1rem 0 0;
+        padding: 1rem;
+      }
     }
     body.play-mode .stage-whitepaper { display: none; }
     body.play-mode .play-dock-footer {
