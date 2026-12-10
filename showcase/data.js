@@ -208,7 +208,10 @@ window.SHOWCASE_DATA = {
       techTags: ['Python 標準函式庫', 'urllib', 'argparse', 'JSON Parsing', 'HTTP GET', 'CLI'],
       githubDirUrl: 'https://github.com/Chifeng-chiu/_se/tree/main/HW1',
       githubReadmeUrl: 'https://github.com/Chifeng-chiu/_se/blob/main/HW1/README.md',
-      links: [],
+      liveUrl: 'https://chifeng-chiu.github.io/_se/HW1/index.html',
+      links: [
+        { label: 'GitHub Pages ↗', url: 'https://chifeng-chiu.github.io/_se/HW1/index.html', kind: 'github-pages' }
+      ],
       overviewParagraphs: [
         '本專案為現代軟體工程課程的第一個實作單元，聚焦於「不依賴第三方套件、直擊底層協定與命令列介面設計」。透過 Python 標準函式庫中的 urllib 與 argparse，手工打造出具備基本 curl 行為的命令列網路請求工具 my_curl.py，能在任何標準 Python 環境中直接發送 HTTP GET 請求並擷取網頁 HTML 原始碼或 RESTful API 回傳內容。',
         '除了通用的原始碼抓取與 API 除錯輸出外，工具進一步針對 MLB 官方公開賽程 API（statsapi.mlb.com）設計了特製化解析管線：當偵測到賽程 JSON 結構時，會自動過濾冗長巢狀欄位，精煉轉換為「客場 VS 主場 | 比賽地點 | 賽事狀態」的純文字即時播報清單，同時內建網址與連線例外攔截機制，確保遇到無效 URL 時能印出清楚錯誤提示而不崩潰。'
