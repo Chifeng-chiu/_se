@@ -1450,9 +1450,23 @@
         <span class="font-mono text-[10px] text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-full px-2.5 py-1">6-IN-1 ENGINE</span>
       </div>
       <div data-hw6-body></div>
+
+      ${(proj.screenshots && proj.screenshots.length) ? `
+        <div class="mt-3.5 rounded-[6px] border border-[#C2C8CE] bg-[#E7EAED] p-3.5">
+          <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#C8CED4]">
+            <span class="font-mono text-[10.5px] font-semibold tracking-[0.16em] text-slate-600">LIVE SCREENSHOTS · 實機操作截圖</span>
+            <span class="font-mono text-[10px] text-slate-500">支援切換與點擊燈箱放大</span>
+          </div>
+          <div data-hw6-shots></div>
+        </div>
+      ` : ''}
     `;
 
     const body = $('[data-hw6-body]', host);
+    const shotsHost = $('[data-hw6-shots]', host);
+    if (shotsHost && proj.screenshots && proj.screenshots.length) {
+      buildScreenshotCarousel(shotsHost, proj.screenshots, 'HW6 / TESTPULSE OMNI SCREENSHOTS');
+    }
 
     function paintModules() {
       const m = modules[modIdx];

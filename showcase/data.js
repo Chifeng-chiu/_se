@@ -861,6 +861,63 @@ docker compose down`
         '平台最核心的工程亮點在於「高安全性隔離與真實場景防呆」：單元測試並非直接於主機 eval 程式碼，而是透過 Docker SDK 動態建立 testpulse-pytest:latest 一次性容器，嚴格施以無網路、無 capabilities、nobody 使用者、256MB 記憶體、0.5 CPU 與 5 秒逾時強殺限制；視覺回歸更以 SHA-256 雜湊隔離不同 viewport 的 Baseline，並加上 async lock 避免初次建立基準圖時的競態條件。'
       ],
       visualType: 'hw6-testpulse',
+      screenshots: [
+        {
+          src: 'assets/hw6-01.png',
+          title: '01｜TestPulse Omni 儀表板初始總覽',
+          caption: '啟動後主控台與 API 健康狀態總覽，提供六大測試模組快速切換入口。'
+        },
+        {
+          src: 'assets/hw6-02.png',
+          title: '02｜單元測試（Docker 隔離沙箱實測）',
+          caption: '於 Monaco Editor 撰寫解法與 pytest，在無網路、限時隔離容器內執行並回傳結果。'
+        },
+        {
+          src: 'assets/hw6-03.png',
+          title: '03｜整合測試（多步驟 API 鏈實測）',
+          caption: '串聯多支 API 請求並動態提取變數與執行斷言驗證，呈現逐步驟狀態與回應明細。'
+        },
+        {
+          src: 'assets/hw6-04.png',
+          title: '04｜E2E 端對端瀏覽器測試（Playwright）',
+          caption: '驅動無頭 Chromium 驗證標題、元素選取器與互動，彙整檢查項目與全頁截圖。'
+        },
+        {
+          src: 'assets/hw6-05.png',
+          title: '05｜非同步效能壓測與 Chart.js 趨勢圖',
+          caption: '以 10 併發、50 總請求壓測 /api/health，視覺化呈現 RPS 與延遲分佈曲線。'
+        },
+        {
+          src: 'assets/hw6-06.png',
+          title: '06｜Web 資安無害探測與標頭稽核',
+          caption: '針對目標端點掃描 HTTP 安全標頭、CORS 與常見風險項目並輸出分級建議。'
+        },
+        {
+          src: 'assets/hw6-07.png',
+          title: '07｜視覺回歸測試（建立 Baseline 基準圖）',
+          caption: '首次執行視覺回歸，以 SHA-256 隔離視窗尺寸並安全鎖定建立基準圖。'
+        },
+        {
+          src: 'assets/hw6-08.png',
+          title: '08｜視覺回歸測試（像素差異比對結果）',
+          caption: '二次執行與基準圖進行逐像素比對，計算差異比例並產出差異檢視結果。'
+        },
+        {
+          src: 'assets/hw6-09.png',
+          title: '09｜歷史執行紀錄列表與報告詳情彈窗',
+          caption: '從 SQLite 查詢所有測試歷程，點擊可開啟結構化 JSON 與檢查明細彈窗。'
+        },
+        {
+          src: 'assets/hw6-10.png',
+          title: '10｜完整六模組跑完後之總覽統計面板',
+          caption: '六大測試全數執行完畢後的主控台即時通過率、歷史次數與狀態統計。'
+        },
+        {
+          src: 'assets/hw6-11.png',
+          title: '11｜行動裝置窄視窗 RWD 響應式驗證',
+          caption: '窄螢幕視窗下的響應式排版驗證，確認操作表單與報告卡片皆正常折行不破版。'
+        }
+      ],
       interactiveConfig: {
         sandboxSpecs: [
           { label: '沙箱映像', value: 'testpulse-pytest:latest (python:3.11-slim)' },
