@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>現代軟體工程 期末成果展示｜完整上台講稿</title>
+  <style>
+    :root {
+      --bg: #D1D5D9;
+      --card: #E7EAED;
+      --sub: #DCE0E4;
+      --ink: #14171A;
+      --muted: #4E565E;
+      --accent: #334155;
+      --accent-soft: #475569;
+      --line: rgba(20, 23, 26, 0.16);
+      --rad: 6px;
+      --font-size: 19px;
+    }
+
+    body.dark {
+      --bg: #141619;
+      --card: #1E2125;
+      --sub: #282C32;
+      --ink: #ECEEEB;
+      --muted: #9BA2AA;
+      --accent: #CBD5E1;
+      --accent-soft: #94A3B8;
+      --line: rgba(236, 238, 235, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      padding-top: 108px;
+      padding-bottom: 92px;
+      transition: background 0.2s, color 0.2s;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* 頂部固定導覽與工具列 */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px 8px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    .title-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .t-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: var(--rad);
+      border: 1px solid var(--line);
+      background: var(--sub);
+      color: var(--ink);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .t-btn.active {
+      background: var(--ink);
+      color: var(--card);
+      border-color: var(--ink);
+    }
+
+    /* 橫向快速跳轉列 */
+    .nav-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 740px;
+      margin: 8px auto 0;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .nav-strip::-webkit-scrollbar { display: none; }
+
+    .nav-pill {
+      flex: 0 0 auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--rad);
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-pill.current {
+      background: var(--ink);
+      color: var(--card);
+      border-color: var(--ink);
+    }
+
+    /* 主內容區：單欄清爽卡片 */
+    main {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--rad);
+      padding: 18px 18px 20px;
+      scroll-margin-top: 118px;
+      transition: opacity 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    section.card.done {
+      opacity: 0.45;
+    }
+
+    section.card.focus {
+      border-color: var(--ink);
+      box-shadow: inset 3px 0 0 var(--ink);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .code-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--ink);
+      color: var(--card);
+      letter-spacing: 0.05em;
+    }
+
+    .time-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .check-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: var(--sub);
+      color: var(--muted);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    section.card.done .check-btn {
+      background: var(--ink);
+      color: var(--card);
+      border-color: var(--ink);
+    }
+
+    h2 {
+      font-size: calc(var(--font-size) + 2px);
+      font-weight: 900;
+      line-height: 1.35;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    /* 雙軸速覽條：設計概念 + 背後原理 */
+    .meta-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .meta-row {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--sub);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 4px 4px 0;
+      padding: 6px 10px;
+    }
+
+    .meta-row.concept {
+      border-left-color: var(--accent-soft);
+    }
+
+    .meta-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+
+    .cue {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .script-body p {
+      font-size: var(--font-size);
+      line-height: 1.78;
+      letter-spacing: 0.01em;
+    }
+
+    .script-body p + p {
+      margin-top: 12px;
+    }
+
+    strong {
+      font-weight: 800;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+    }
+
+    /* 底部計時器浮動條 */
+    footer.timer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      padding: 10px 16px;
+    }
+
+    .timer-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .clock small {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .clock.warn { color: #B45309; }
+    body.dark .clock.warn { color: #FBBF24; }
+    .clock.over { color: #B91C1C; }
+    body.dark .clock.over { color: #F87171; }
+
+    .timer-btns {
+      display: flex;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="top-bar">
+      <span class="title-tag">#43 邱祺峰 · 設計概念 × 背後原理</span>
+      <div class="tools">
+        <button type="button" class="t-btn" id="btn-smaller" aria-label="縮小字體">A-</button>
+        <button type="button" class="t-btn" id="btn-larger" aria-label="放大字體">A+</button>
+        <button type="button" class="t-btn" id="btn-wake" title="防止手機螢幕休眠">常亮</button>
+        <button type="button" class="t-btn" id="btn-theme">深色</button>
+      </div>
+    </div>
+    <nav class="nav-strip" id="nav-strip">
+      <a class="nav-pill current" href="#sec-intro">開場</a>
+      <a class="nav-pill" href="#sec-hw1">HW1</a>
+      <a class="nav-pill" href="#sec-hw2">HW2</a>
+      <a class="nav-pill" href="#sec-hw3">HW3</a>
+      <a class="nav-pill" href="#sec-hw4">HW4</a>
+      <a class="nav-pill" href="#sec-hw5">HW5</a>
+      <a class="nav-pill" href="#sec-hw6">HW6</a>
+      <a class="nav-pill" href="#sec-hw7">HW7</a>
+      <a class="nav-pill" href="#sec-hw8">HW8</a>
+      <a class="nav-pill" href="#sec-hw9">HW9</a>
+      <a class="nav-pill" href="#sec-hw10">HW10</a>
+      <a class="nav-pill" href="#sec-ds">DeepShield</a>
+      <a class="nav-pill" href="#sec-outro">結語</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- 開場 -->
+    <section class="card focus" id="sec-intro">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">OPENING</span>
+          <span class="time-badge">0:00 – 0:30</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>開場：現代軟體工程 期末成果展示</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">設計概念</span>純靜態資料驅動展示台（HTML / JS 分離資料與視圖），直接整合截圖、程式輸出與報告模式</div>
+        <div class="meta-row"><span class="meta-label">背後原理</span>架構決定系統壽命——把 11 個模組串成「通訊、隔離、驗證與容錯」的演進脈絡</div>
+      </div>
+      <div class="cue">▶ 畫面：停在作品集首頁</div>
+      <div class="script-body">
+        <p>大家好，我是資工系 43 號邱祺峰，今天要分享的是我的<strong>現代軟體工程期末成果展示</strong>。</p>
+        <p>這學期的 10 次實作加上 1 個期中整合專題，我把它們收斂進這個純靜態作品集展示台。整個網站刻意不用重型框架，而是把資料結構與畫面渲染分離，直接呈現每個專案的實機截圖與架構細節。接下來我會切進播放模式，從<strong>專案設計概念</strong>一路講到<strong>背後的工程原理</strong>。</p>
+      </div>
+    </section>
+
+    <!-- HW1 -->
+    <section class="card" id="sec-hw1">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">HW1 · 01/11</span>
+          <span class="time-badge">0:30 – 0:50</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>my_curl 命令列網路工具</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">設計概念</span>零第三方依賴 CLI（urllib + argparse），支援網頁抓取與 MLB 官方賽程 JSON 降噪排版</div>
+        <div class="meta-row"><span class="meta-label">背後原理</span>無狀態 HTTP 通訊與邊界防呆（預設外部輸入與網路隨時會出錯，異常先攔截不崩潰）</div>
+      </div>
+      <div class="cue">▶ 動作：進入播放模式 → HW1</div>
+      <div class="script-body">
+        <p>HW1 的專案概念是手刻一支輕量級的 <strong>my_curl 命令列工具</strong>。設計上不裝任何第三方套件，純用 Python 標準庫的 urllib 跟 argparse 實作 HTTP GET，除了抓網頁原始碼，還針對欄位繁雜的 MLB 官方賽程 API 做資料降噪，轉成一眼可讀的「客場對主場、地點與狀態」純文字清單。</p>
+        <p>這背後對應的是<strong>無狀態通訊與邊界防禦原理</strong>：外部網址與網路狀態永遠不可信任，所以在最外層就必須攔截非法協定、無效主機與逾時例外，確保程式在異常輸入下絕不崩潰。</p>
+      </div>
+    </section>
+
+    <!-- HW2 -->
+    <section class="card" id="sec-hw2">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">HW2 · 02/11</span>
+          <span class="time-badge">0:50 – 1:10</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>大學校務資訊系統</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">設計概念</span>Flask + SQLite 建構 7 支 REST API 與 6 張資料表，並用原生 JS 與 React 18 做雙前端對照</div>
+        <div class="meta-row"><span class="meta-label">背後原理</span>資料一致性、前後端解耦與狀態轉移保護（名額把關、防重複簽核、軟刪除退選）</div>
+      </div>
+      <div class="cue">▶ 動作：切換至 HW2</div>
+      <div class="script-body">
+        <p>HW2 設計了一套<strong>大學校務資訊系統</strong>，涵蓋學生與管理員分流登入、課表查詢、線上加退選與請假審核。後端用 Flask 搭配 SQLite 建了 6 張關聯表與 7 支 REST API，前端更刻意實作「原生 JS 模板」與「React 18」兩套對照版，讓大家直接看到同一組後端怎麼驅動不同介面。</p>
+        <p>背後的核心原理是<strong>狀態一致性與前後端解耦</strong>：像防止重複選課、名額上限控管、以及用軟刪除保留退選紀錄，規則都收斂在後端資料模型上，介面怎麼換、核心資料都不會亂掉。</p>
+      </div>
+    </section>
+
+    <!-- HW3 -->
+    <section class="card" id="sec-hw3">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">HW3 · 03/11</span>
+          <span class="time-badge">1:10 – 1:30</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>NBA Tracker 桌面應用</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">設計概念</span>Tkinter 即時賽事追蹤與蒙地卡羅季後賽模擬看板，整合 47 項離線測試與 CI 自動打包</div>
+        <div class="meta-row"><span class="meta-label">背後原理</span>邏輯與視圖分離、確定性驗證與自動化回饋迴圈（避免改一處壞一處）</div>
+      </div>
+      <div class="cue">▶ 動作：切換至 HW3</div>
+      <div class="script-body">
+        <p>HW3 是 <strong>NBA Tracker 桌面應用</strong>，結合即時戰績看板與蒙地卡羅季後賽勝率模擬。設計上最花心思的不是介面，而是把核心運算邏輯跟 Tkinter 畫面拆開，寫了 <strong>47 項可離線執行的單元測試</strong>，並接上 GitHub Actions 自動跑測試與打包執行檔。</p>
+        <p>這套設計背後的原理是<strong>確定性驗證與自動化回饋迴圈</strong>：即時資料每天在變，唯有抽離外部依賴建立可重複驗證的測試基準，每次修改程式才能在幾秒內確認沒有破壞既有功能。</p>
+      </div>
+    </section>
+
+    <!-- HW4 -->
+    <section class="card" id="sec-hw4">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">HW4 · 04/11</span>
+          <span class="time-badge">1:30 – 1:45</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>Git 團隊協作與 PR 工作流</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">設計概念</span>演練 Branch → Commit → PR Merge → 組織私有專案 Fork 權限除錯與 Rebase 同步全流程</div>
+        <div class="meta-row"><span class="meta-label">背後原理</span>分散式有向無環圖（DAG）歷史治理與最小權限存取控制模型</div>
+      </div>
+      <div class="cue">▶ 動作：切換至 HW4</div>
+      <div class="script-body">
+        <p>HW4 演練的是企業級 <strong>Git 協作與 PR 工作流</strong>，從開功能分支、合併 Pull Request，到實際遇到組織私有專案無法 Fork 時，改用 GitHub CLI 呼叫 REST API 診斷並透過 PATCH 解鎖權限，最後用 rebase 整理跨帳號分歧歷史。</p>
+        <p>背後的原理在於理解<strong>分散式提交圖的歷史收斂與最小權限邊界</strong>——版本控制不是單純備份，而是讓多人平行開發時，歷史依然乾淨可追、權限依然嚴格受控。</p>
+      </div>
+    </section>
+
+    <!-- HW5 -->
+    <section class="card" id="sec-hw5">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">HW5 · 05/11</span>
+          <span class="time-badge">1:45 – 2:00</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>Docker 五容器微服務架構</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">設計概念</span>Docker Compose 編排 Nginx、Node.js、FastAPI、PostgreSQL 與 Adminer 五個獨立服務</div>
+        <div class="meta-row"><span class="meta-label">背後原理</span>關注點分離、單一閘道入口與網路／狀態隔離（縮小故障爆炸半徑）</div>
+      </div>
+      <div class="cue">▶ 動作：切換至 HW5</div>
+      <div class="script-body">
+        <p>HW5 把系統拆成 <strong>Docker 五容器微服務架構</strong>：前端入口交給 Nginx 反向代理，業務 CRUD 用 Node.js，系統監控用 FastAPI，資料持久化則交給 PostgreSQL 搭配 Adminer 管理。</p>
+        <p>這樣拆分的背後原理是<strong>關注點分離與邊界隔離</strong>：所有外部請求統一由單一入口進出，資料庫只待在內部虛擬網路、狀態獨立掛載在 Volume。當職責與網路切乾淨，單一服務更新或掛掉時，才不會整套系統跟著停擺。</p>
+      </div>
+    </section>
+
+    <!-- HW6 -->
+    <section class="card" id="sec-hw6">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">HW6 · 06/11</span>
+          <span class="time-badge">2:00 – 2:20</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>TestPulse Omni 六合一測試平台</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">設計概念</span>整合單元、API、Playwright E2E、壓測、資安與視覺回歸的品質平台，內建斷網 Docker 沙箱</div>
+        <div class="meta-row"><span class="meta-label">背後原理</span>零信任執行環境與故障隔離（把不可信程式碼鎖死在受限邊界，防止污染主機）</div>
+      </div>
+      <div class="cue">▶ 動作：切換至 HW6</div>
+      <div class="script-body">
+        <p>HW6 設計了 <strong>TestPulse Omni 六合一自動化測試平台</strong>，把單元測試、API 鏈、Playwright 瀏覽器端對端、壓力測試、資安掃描與視覺回歸整合成統一的品質閘門。</p>
+        <p>其中最關鍵的設計是<strong>無網路、唯讀的 Docker 隔離沙箱</strong>，背後對應<strong>零信任與故障隔離原理</strong>：執行未知或受測程式碼時，永遠要假設它可能出錯甚至帶有惡意，唯有把它關進斷網受限的邊界內，錯誤才不會外溢污染主機環境。</p>
+      </div>
+    </section>
+
+    <!-- HW7 -->
+    <section class="card" id="sec-hw7">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">HW7 · 07/11</span>
+          <span class="time-badge">2:20 – 2:45</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>Cloudflare 邊緣架設與金門 3D 地圖</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">設計概念</span>以 wrangler.toml 部署單檔金門 3D 暗空地圖（Three.js + WGS84 地形 + EXIF 解析）至 Cloudflare</div>
+        <div class="meta-row"><span class="meta-label">背後原理</span>區域性原理與全球邊緣快取分發（自動 HTTPS、運算下放瀏覽器、零後端維運）</div>
+      </div>
+      <div class="cue">▶ 動作：切換至 HW7（帶到上方 Cloudflare 原理與 wrangler.toml）</div>
+      <div class="script-body">
+        <p>HW7 的課程重點是學習<strong>在 Cloudflare 上架設網站</strong>，我拿自己寫的「金門 3D 暗空與光影地圖」作為實際上線範例——整站刻意做成單一 HTML 檔，零建置工具、用 Three.js 依真實 WGS84 經緯度建出金門五鄉鎮 3D 地形，還能拖曳照片自動讀取 EXIF 座標記錄觀星足跡。</p>
+        <p>寫好 <strong>wrangler.toml</strong> 推上 Cloudflare Workers Static Assets 後，背後靠的是<strong>邊緣分發與就近存取原理</strong>：檔案直接快取在全球最近的 Edge 節點並自動啟用 HTTPS，3D 渲染全留在瀏覽器端執行，大幅降低跨區延遲，也省去傳統主機維運成本。</p>
+      </div>
+    </section>
+
+    <!-- HW8 -->
+    <section class="card" id="sec-hw8">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">HW8 · 08/11</span>
+          <span class="time-badge">2:45 – 3:05</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>pyvision-bot 開源影像自動化套件</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">設計概念</span>整合 OpenCV 模板比對與 NMS 去重，支援桌面 GUI 與 Android ADB，正式打包上架 PyPI</div>
+        <div class="meta-row"><span class="meta-label">背後原理</span>介面抽象與封裝（把瑣碎易變的底層實作藏在穩定介面之後，從腳本升級為可重用元件）</div>
+      </div>
+      <div class="cue">▶ 動作：切換至 HW8</div>
+      <div class="script-body">
+        <p>HW8 打造了開源影像自動化套件 <strong>pyvision-bot</strong>，整合 OpenCV 模板比對與 NMS 非極大值抑制，讓同一套流程能同時操作電腦桌面視窗與 Android ADB 裝置，並且照標準打包規範正式發佈到 <strong>PyPI</strong> 開放 pip install。</p>
+        <p>這背後的設計原理是<strong>抽象封裝與可重用性</strong>：把不同平台截圖、點擊與座標換算的瑣碎細節藏在穩定一致的 API 背後，開發者寫的就不再是一次性腳本，而是能被自己和他人反覆複用的標準元件。</p>
+      </div>
+    </section>
+
+    <!-- HW9 -->
+    <section class="card" id="sec-hw9">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">HW9 · 09/11</span>
+          <span class="time-badge">3:05 – 3:25</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>零框架純手刻極簡 AI Agent</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">設計概念</span>不靠高階框架，僅用基礎 SDK 分五階段從零實作對話記憶、本地 RAG、Tool Calling 與自癒迴圈</div>
+        <div class="meta-row"><span class="meta-label">背後原理</span>控制流透明化（用確定性的程式碼去約束機率性的 LLM，確保狀態可控、錯誤可追蹤）</div>
+      </div>
+      <div class="cue">▶ 動作：切換至 HW9</div>
+      <div class="script-body">
+        <p>HW9 的專案概念是<strong>拆掉高階框架黑箱，純手刻極簡 AI Agent</strong>。我只用最底層的 SDK，分五個階段親手建出對話記憶、本地 RAG 檢索、工具呼叫與失敗自動重試迴圈。</p>
+        <p>背後的關鍵原理是<strong>用確定性控制流駕馭機率性模型</strong>：語言模型本質上是機率輸出、隨時可能產生幻覺或格式錯誤；只有把狀態管理、工具呼叫邊界與錯誤恢復留在透明的程式碼手裡，整套 AI 系統才不會失控，出錯時也才追得到根因。</p>
+      </div>
+    </section>
+
+    <!-- HW10 -->
+    <section class="card" id="sec-hw10">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">HW10 · 10/11</span>
+          <span class="time-badge">3:25 – 3:45</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>mini-lean-lib 形式化數學證明庫</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">設計概念</span>零 Mathlib 依賴的 Lean 4 數學庫，僅守 4 條公理並以 CI 嚴格稽核零 sorryAx，重構提速 58%</div>
+        <div class="meta-row"><span class="meta-label">背後原理</span>信任最小化與形式化正確性（從抽樣測試進化到機器可驗證的數學證明）</div>
+      </div>
+      <div class="cue">▶ 動作：切換至 HW10</div>
+      <div class="script-body">
+        <p>HW10 是用 Lean 4 建立的 <strong>mini-lean-lib 形式化數學證明庫</strong>。設計上刻意不引入龐大的 Mathlib，只建立在 4 條透明公理之上，並搭配 CI 自動稽核全庫<strong>零 sorryAx</strong>，確保沒有任何未證明的捷徑，重構後驗證速度還提升了 58%。</p>
+        <p>這背後的原理是<strong>信任最小化與形式化正確性</strong>：傳統軟體測試再多，本質上仍是抽樣檢查；而形式化驗證是透過型別與邏輯推導，讓機器直接證明程式在所有可能輸入下都必然成立。</p>
+      </div>
+    </section>
+
+    <!-- DeepShield -->
+    <section class="card" id="sec-ds">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">FLAGSHIP · 11/11</span>
+          <span class="time-badge">3:45 – 4:35</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>DeepShield — AI 語音與深偽雙層防禦</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">設計概念</span>Monorepo 整合 Chrome MV3 即時防護盾與 Web 深度鑑識中心，輸出頻譜、熱力圖與 LINE 防詐圖卡</div>
+        <div class="meta-row"><span class="meta-label">背後原理</span>縱深防禦（延遲取捨）、多模態防稀釋融合、優雅降級與可解釋性 AI（XAI）</div>
+      </div>
+      <div class="cue">▶ 動作：切換至 DeepShield，帶過 4 張實機操作截圖</div>
+      <div class="script-body">
+        <p>壓軸的是期中整合專題 <strong>DeepShield——AI 語音與深偽影片雙層防禦系統</strong>。專案設計成 Monorepo 雙閉環：平常瀏覽器掛著 <strong>Chrome MV3 即時防護盾</strong>，每 2 秒透過 WebSocket 把影音切片送給 FastAPI 快掃預警；攔截異常後一鍵交接給 <strong>Web 深度鑑識中心</strong>，整合語音、視覺換臉、唇音同步與防詐語意四維度深度分析，最後輸出梅爾頻譜圖、換臉熱力圖、含 SHA-256 指紋的報告，以及能直接轉傳給長輩的 <strong>LINE 防詐圖卡</strong>。</p>
+        <p>它背後整合了三大系統原理：第一是<strong>縱深防禦與延遲取捨</strong>，用輕量快掃換即時性、深度引擎換準確度；第二是<strong>多模態防稀釋融合</strong>，透過動態權重與保底機制，避免明顯破綻被其他正常維度平均掉；第三是<strong>優雅降級與可解釋性</strong>，就算環境缺套件或遇上 CORS 限制也能降級不崩潰，並把冷冰冰的分數轉成一般人一眼看懂的具體證據。</p>
+      </div>
+    </section>
+
+    <!-- 結語 -->
+    <section class="card" id="sec-outro">
+      <div class="card-head">
+        <div class="badge-group">
+          <span class="code-badge">CLOSING</span>
+          <span class="time-badge">4:35 – 5:00</span>
+        </div>
+        <button type="button" class="check-btn">講完打勾</button>
+      </div>
+      <h2>結語</h2>
+      <div class="meta-grid">
+        <div class="meta-row concept"><span class="meta-label">成果收斂</span>11 個獨立專案從單機工具一路走到微服務、邊緣部署、AI Agent、形式驗證與多模態系統</div>
+        <div class="meta-row"><span class="meta-label">核心體悟</span>設計清楚的邊界、管理複雜度、並用機制驗證可靠性</div>
+      </div>
+      <div class="cue">▶ 動作：退出播放模式，停在完整頁面</div>
+      <div class="script-body">
+        <p>回顧這 11 個專案，從單機協定防呆、關聯資料一致性、容器與斷網沙箱、Cloudflare 邊緣分發，到掌控 AI 控制流、形式化證明與 DeepShield 雙層防禦，每一題的技術工具雖然不同，但都在反覆練習同一件事——<strong>把設計概念落實成清楚的系統邊界，並用測試、隔離與降級原理，確保系統在真實世界裡依然可靠運作</strong>。</p>
+        <p>以上就是我的現代軟體工程期末成果展示，謝謝老師與各位同學。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="timer-bar">
+    <div class="timer-inner">
+      <div class="clock" id="clock">00:00 <small>/ 05:00</small></div>
+      <div class="timer-btns">
+        <button type="button" class="t-btn active" id="btn-timer">▶ 開始計時</button>
+        <button type="button" class="t-btn" id="btn-reset-timer">歸零</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 字體大小調整（記憶到 localStorage）
+    let fontSize = Number(localStorage.getItem('script_v2_font_size')) || 19;
+    function applyFont() {
+      document.documentElement.style.setProperty('--font-size', fontSize + 'px');
+      localStorage.setItem('script_v2_font_size', fontSize);
+    }
+    applyFont();
+
+    document.getElementById('btn-larger').addEventListener('click', () => {
+      fontSize = Math.min(26, fontSize + 1.5);
+      applyFont();
+    });
+    document.getElementById('btn-smaller').addEventListener('click', () => {
+      fontSize = Math.max(15, fontSize - 1.5);
+      applyFont();
+    });
+
+    // 深淺色切換
+    const btnTheme = document.getElementById('btn-theme');
+    if (localStorage.getItem('script_v2_dark') === '1') {
+      document.body.classList.add('dark');
+      btnTheme.textContent = '淺色';
+    }
+    btnTheme.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark');
+      btnTheme.textContent = isDark ? '淺色' : '深色';
+      localStorage.setItem('script_v2_dark', isDark ? '1' : '0');
+    });
+
+    // 螢幕常亮（Wake Lock API，避免上台手機自動休眠）
+    let wakeLock = null;
+    const btnWake = document.getElementById('btn-wake');
+    if (!('wakeLock' in navigator)) {
+      btnWake.style.display = 'none';
+    } else {
+      btnWake.addEventListener('click', async () => {
+        try {
+          if (wakeLock) {
+            await wakeLock.release();
+            wakeLock = null;
+            btnWake.classList.remove('active');
+            btnWake.textContent = '常亮';
+          } else {
+            wakeLock = await navigator.wakeLock.request('screen');
+            btnWake.classList.add('active');
+            btnWake.textContent = '已常亮';
+            wakeLock.addEventListener('release', () => {
+              wakeLock = null;
+              btnWake.classList.remove('active');
+              btnWake.textContent = '常亮';
+            });
+          }
+        } catch (_) {
+          btnWake.textContent = '不支援';
+        }
+      });
+    }
+
+    // 講完打勾 + 自動平滑捲到下一張卡片
+    const cards = Array.from(document.querySelectorAll('section.card'));
+    const pills = Array.from(document.querySelectorAll('.nav-pill'));
+
+    cards.forEach((card, idx) => {
+      card.querySelector('.check-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isDone = card.classList.toggle('done');
+        e.target.textContent = isDone ? '✓ 已講完' : '講完打勾';
+        if (isDone && cards[idx + 1]) {
+          cards[idx + 1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+
+      card.addEventListener('click', () => {
+        cards.forEach(c => c.classList.remove('focus'));
+        card.classList.add('focus');
+      });
+    });
+
+    // 捲動時自動同步上方快捷標籤與目前焦點卡片
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          cards.forEach(c => c.classList.toggle('focus', c.id === id));
+          pills.forEach(p => {
+            const active = p.getAttribute('href') === '#' + id;
+            p.classList.toggle('current', active);
+            if (active) p.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          });
+        }
+      });
+    }, { rootMargin: '-25% 0px -55% 0px' });
+
+    cards.forEach(c => observer.observe(c));
+
+    // 5 分鐘碼錶計時器
+    let seconds = 0;
+    let timerId = null;
+    const clockEl = document.getElementById('clock');
+    const btnTimer = document.getElementById('btn-timer');
+
+    function renderClock() {
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      clockEl.innerHTML = `${m}:${s} <small>/ 05:00</small>`;
+      clockEl.classList.toggle('warn', seconds >= 255 && seconds < 295); // 4分15秒轉橘提醒收尾
+      clockEl.classList.toggle('over', seconds >= 295);                 // 4分55秒轉紅警示
+    }
+
+    btnTimer.addEventListener('click', () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        btnTimer.textContent = '▶ 繼續計時';
+        btnTimer.classList.add('active');
+      } else {
+        timerId = setInterval(() => {
+          seconds++;
+          renderClock();
+        }, 1000);
+        btnTimer.textContent = '❚❚ 暫停';
+        btnTimer.classList.remove('active');
+      }
+    });
+
+    document.getElementById('btn-reset-timer').addEventListener('click', () => {
+      clearInterval(timerId);
+      timerId = null;
+      seconds = 0;
+      renderClock();
+      btnTimer.textContent = '▶ 開始計時';
+      btnTimer.classList.add('active');
+    });
+  </script>
+</body>
+</html>
